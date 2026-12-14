@@ -403,7 +403,7 @@ private fun TouchControlLayer(
                                     }
                                     is TouchRole.Button -> {
                                         AetherRepository.sendTouch(
-                                            AetherBridge.TOUCH_START,
+                                            AetherBridge.AETHER_TOUCH_START,
                                             normX(pos.x),
                                             normY(pos.y),
                                             pointerId,
@@ -453,7 +453,7 @@ private fun TouchControlLayer(
                                     }
                                     is TouchRole.Button -> {
                                         AetherRepository.sendTouch(
-                                            AetherBridge.TOUCH_END,
+                                            AetherBridge.AETHER_TOUCH_END,
                                             normX(pos.x),
                                             normY(pos.y),
                                             pointerId,
@@ -493,7 +493,7 @@ private fun joystickCenterPx(joystick: JoystickSpec, viewport: IntSize): Offset 
 
 private fun joystickRadiusPx(joystick: JoystickSpec, viewport: IntSize): Float {
     val minDim = min(viewport.width, viewport.height).toFloat()
-    return (joystick.size * minDim).coerceAtLeast(1f)
+    return (joystick.size * minDim).coerceAtLeast(1.0).toFloat()
 }
 
 private fun clampedKnob(
@@ -575,7 +575,7 @@ private fun DrawScope.drawPlayControls(profile: ControlProfile, knob: Offset) {
                 style = Stroke(width = 2.5f),
             )
         }
-        drawNativeLabel(button.label.ifBlank { button.action }, center)
+        drawNativeLabel((button.label ?: "").ifBlank { button.action }, center)
     }
 }
 

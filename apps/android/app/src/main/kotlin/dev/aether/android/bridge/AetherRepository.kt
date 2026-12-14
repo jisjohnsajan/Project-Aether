@@ -56,6 +56,9 @@ object AetherRepository {
     @Volatile
     private var bootstrapped = false
 
+    /** Context for asset access during bootstrap (set in [initialize]). */
+    private var appContext: Context? = null
+
     // ------------------------------------------------------------------
     // App lifecycle
     // ------------------------------------------------------------------
@@ -64,6 +67,7 @@ object AetherRepository {
     fun initialize(context: Context) {
         if (bootstrapped) return
         bootstrapped = true
+        appContext = context.applicationContext
         val root = File(context.filesDir, "aether")
         scope.launch { bootstrap(root) }
     }
@@ -78,6 +82,17 @@ object AetherRepository {
                 )
             }
             return
+        }
+        // 1b. Ensure the bundled mobile OpenJDK is extracted for this ABI
+        // (M2 session 4): the Java engine discovers the runtime under
+        // root/runtimes/<abi>/ when a session starts.
+        appContext?.let { ctx ->
+            JreInstaller.ensureJre(ctx, root)
+                .onFailure { t ->
+                    _state.update {
+                        it.copy(initError = "JRE extraction failed: ${t.message}")
+                    }
+                }
         }
         // 2. Create the core handle (core creates its directory tree itself).
         val handle = AetherBridge.appCreate(root.absolutePath)

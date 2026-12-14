@@ -60,8 +60,10 @@ import dev.aether.android.bridge.ButtonSpec
 import dev.aether.android.bridge.ControlProfile
 import dev.aether.android.bridge.ControlProfileDefaults
 import dev.aether.android.bridge.JoystickSpec
+import dev.aether.android.bridge.ProfileIssue
 import dev.aether.android.bridge.ProfileIssueKind
 import dev.aether.android.bridge.mirrored
+import dev.aether.android.bridge.validate
 import dev.aether.android.ui.components.PillTone
 import dev.aether.android.ui.components.PrimaryButton
 import dev.aether.android.ui.components.SectionCard
@@ -451,8 +453,8 @@ private fun ControlProfile.moveBy(
     delta: Offset,
     size: IntSize,
 ): ControlProfile {
-    val dx = if (size.width > 0) delta.x / size.width else 0.0
-    val dy = if (size.height > 0) delta.y / size.height else 0.0
+    val dx = if (size.width > 0) delta.x.toDouble() / size.width else 0.0
+    val dy = if (size.height > 0) delta.y.toDouble() / size.height else 0.0
     return when (selection) {
         is ControlSelection.Button -> {
             val buttons = buttons.toMutableList()
@@ -515,7 +517,7 @@ private fun DrawScope.drawProfileControls(
             (button.y * size.height).toFloat(),
         )
         val radius = (button.size * minDim / 2).toFloat()
-        val fill = Color.White.copy(alpha = (button.opacity * 0.45f).coerceIn(0.05f, 1f))
+        val fill = Color.White.copy(alpha = (button.opacity * 0.45).coerceIn(0.05, 1.0).toFloat())
         val isSelected = selected is ControlSelection.Button && selected.index == index
         if (button.shape == ButtonShape.Circle) {
             drawCircle(color = fill, radius = radius, center = center)
@@ -533,7 +535,7 @@ private fun DrawScope.drawProfileControls(
             center = center,
             style = Stroke(width = if (isSelected) 4f else 2f),
         ) // selection ring (invisible stroke around rect buttons keeps hit parity)
-        drawLabel(button.label.ifBlank { button.action }, center, radius)
+        drawLabel((button.label ?: "").ifBlank { button.action }, center, radius)
     }
 }
 
@@ -587,12 +589,8 @@ private fun JoystickPanel(
             valueLabel = fractionLabel(joystick.size),
         ) { value -> onChange(joystick.copy(size = value.toDouble())) }
 
-        EditSlider(
-            label = stringResource(R.string.controls_deadzone),
-            value = joystick.deadzone.toFloat(),
-            valueRange = 0.05f..0.30f,
-            valueLabel = fractionLabel(joystick.deadzone),
-        ) { value -> onChange(joystick.copy(deadzone = value.toDouble())) }
+        // No deadzone slider: the wire model (Rust aether-controls
+        // JoystickSpec) carries no deadzone field; do not fake one.
     }
 }
 
@@ -666,7 +664,7 @@ private fun ButtonPanel(
         }
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
-            value = button.label,
+            value = button.label ?: "",
             onValueChange = { onChange(button.copy(label = it.take(12))) },
             label = { Text(stringResource(R.string.controls_label)) },
             singleLine = true,

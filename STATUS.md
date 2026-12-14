@@ -1,14 +1,25 @@
 # STATUS — the honest scoreboard
 
-Updated: 2026-12-14, end of session 3. This file separates what
-was **actually built and verified** from everything else, because the
-build prompt forbids claiming success without build output and forbids
-claiming device compatibility without a device.
+Updated: 2026-12-14, end of session 4 (M2 in-sandbox execution). This file
+separates what was **actually built and verified** from everything else,
+because the build prompt forbids claiming success without build output and
+forbids claiming device compatibility without a device.
 
-## Verified in this repository
+## Session 4 — M2 in-sandbox (evidence: docs/build-logs/2026-12-14-session4.md)
 
-Session 3 evidence: **docs/build-logs/2026-12-14.md** (in-process JVM host);
-sessions 1–2 evidence: docs/build-logs/2026-12-13.md.
+| Item | Evidence |
+| --- | --- |
+| Full test suite (now 27 crates + engines/java) | **68 suites, 144 passed, 0 failed** |
+| **ENGINE_JAVA (id 1) implemented and live-verified through the session system** — `aether-java-engine` bridges session start → metadata → classpath → in-process `JNI_CreateJavaVM` → original `net.minecraft.client.main.Main` | live test `AETHER_LIVE=1 cargo test -p aether-java-engine` → ok, both runtimes |
+| **Real MC 1.20.1 hosted on Java 21** (system 21.0.13.1) | `AETHER-JAVA: JVM-CREATED java.version=21.0.13.1 ... MAIN-INVOKED net.minecraft.client.main.Main`; game's own crash report "Is Modded: Probably not", Failed to initialize GLFW (headless boundary) |
+| **Real MC 1.20.1 hosted on Java 17** (Temurin 17.0.21.1 via AETHER_LIBJVM) | same markers; LWJGL 3.3.1 build 7 in the game's own report; Mojang's required runtime for 1.20.1 |
+| **Mobile OpenJDK vendored + bundled** — Pojav JRE 17 for **all four ABIs incl. both 32-bit** (armeabi-v7a ARM, x86 i386), ELF-audited, bionic-only closure, `JNI_CreateJavaVM` exported | `runtimes/openjdk-mobile/MANIFEST.md` + SHA256SUMS; ADR-012 |
+| **gl4es built for all four ABIs** (machine-verified per ABI) | ADR-013; readelf table in session-4 log |
+| **THE UNIVERSAL APK EXISTS — built, zipaligned, dev-signed, verified** | `ProjectAether-universal-0.1.0.apk`, 209 082 342 bytes, 1072 files; `verify-abi-apk.sh` → **PASS (12/12)**: per ABI Rust core + gl4es + JRE17 asset |
+| Adoptium runtime-install bug found & fixed (API 404 → 200) | `runtime-manager` URL now `/v3/assets/latest/<major>/hotspot`; JDK 17 install then succeeded |
+| Xtool evaluated for the iOS app layer (MIT, pinned as tooling) | `docs/ios/XTOOL_EVALUATION.md` |
+
+## Verified in sessions 1–3 (evidence: docs/build-logs/2026-12-13.md, 2026-12-14.md)
 
 | Item | Evidence |
 | --- | --- |
@@ -31,41 +42,44 @@ sessions 1–2 evidence: docs/build-logs/2026-12-13.md.
 
 ## Explicitly NOT done — and why, exactly
 
-1. **No APK exists.** This sandbox has no Android SDK, NDK, or Gradle
-   (verified by inspection), and installing a full toolchain was not
-   feasible in this session. Everything needed to produce the universal
-   APK is scripted and honest:
-   `tools/build/build-universal-apk.sh` → per-ABI cargo-ndk builds
-   (`--no-default-features --features android-jni`) → Gradle →
-   `tools/validation/verify-abi-apk.sh` (fails unless all four
-   `lib/<abi>/libaether_ffi.so` are present). Do not call any build
-   without this file's checks.
+1. **~~No APK exists.~~ → RESOLVED in session 4.** The universal APK is now
+   built, dev-signed and verified (see the session-4 table). It carries the
+   Rust core + gl4es + Pojav JRE 17 for all four ABIs — **including both
+   32-bit ABIs** (armeabi-v7a ARM and x86 i386), the explicit user
+   requirement for 32-bit-OS devices with 64-bit-capable chips. The APK is
+   development-signed only; release signing needs the user keystore
+   (AETHER_KEYSTORE flow, apps/android/README.md).
 2. **No gameplay on any device.** The Horizon engine is integrated at
-   the adapter seam only; until milestone M2 (vendoring at the pinned
-   commit in an Android-equipped environment), the native engine
+   the adapter seam only; until milestone M2 device runs (vendoring at the
+   pinned commit in an Android-equipped environment), the native engine
    answers `Unavailable` with an exact message, and the session UI
    shows a diagnostic screen. No fake gameplay exists anywhere in this
    codebase.
-3. **iOS not built.** No macOS/Xcode exists here. Source + project.yml +
-   build script are complete for an equipped machine; first-build notes
-   are in apps/ios/README.md.
-4. **No device/emulator testing at all** (no devices). Per the build
-   prompt's rule 14, nothing in this repository claims device
-   compatibility.
-5. **The Java game itself has not been booted** — the *hosting* is now
-   real and verified: Rust creates a genuine JVM in-process (JNI_CreateJavaVM),
-   resolves and executes real Mojang library code in it, and the real
-   `net.minecraft.client.main.Main` resolves over the real 1.20.1 classpath
-   (see build-logs/2026-12-14.md). What remains for M2: do this **on an Android
-   device** with a bundled mobile OpenJDK build + the GL/AL compatibility
-   layer (surface, input, audio), which needs the Android toolchain (item 1).
+3. **iOS not built.** No macOS/Xcode/Darwin SDK exists here. Xtool (MIT,
+   pinned, `docs/ios/XTOOL_EVALUATION.md`) is the documented path to build
+   and sign the Swift app layer from Linux; hands-on evaluation needs an
+   Apple developer account + device. The iOS JVM research track is
+   unchanged.
+4. **No device/emulator testing at all** (no devices, no /dev/kvm in this
+   sandbox — an emulator is not possible either). The M2 device acceptance
+   script is `docs/android-runbook.md`: JNI_CreateJavaVM inside the app
+   process on an Android 10 (API 29) phone, per-ABI `System.loadLibrary`,
+   title-screen rendering, player movement, world save, clean shutdown,
+   memory/FPS/thermal. **Nothing in this repository claims device
+   compatibility until those commands produce their evidence.**
+5. **The Java game is now booted through the session system on the host**
+   (session 4: Java 17 AND Java 21, both live-verified to the game's own
+   GLFW crash report — "Is Modded: Probably not"). What remains for M2 is
+   precisely the on-device half: boot the same chain **on an Android
+   device** with the bundled mobile OpenJDK + the GL/AL compatibility
+   layer (surface, input, audio), per the runbook.
    `classfile-probe` gate tool: implemented and tested.
 6. **Accounts/authentication not implemented** — by decision (ADR-007),
    the Microsoft flow lands with the online-services milestone; the
    Accounts screens say so plainly rather than faking a login.
-7. **Version downloads not implemented** (model + verification + plan
-   are, with an injected transport; the HTTP client belongs to the
-   platform layer).
+7. **Version downloads not implemented in the app** (model + verification
+   + plan are, with an injected transport; the HTTP client belongs to the
+   platform layer). On-device M2 PoC uses the documented adb side-load.
 8. **Engine capability data is audit-sourced** and correct as of the
    pinned upstream commit (2026-12-13). It must be re-checked on every
    pin bump.
@@ -83,16 +97,23 @@ sessions 1–2 evidence: docs/build-logs/2026-12-13.md.
 * iOS Swift models must tolerate the wire's exact enum casing (they
   were written case-insensitive by design; re-verify on first compile).
 
-## Definition of done for the NEXT session (M2 entry criteria)
+## Definition of done for the NEXT session (M2 DEVICE criteria — everything in-sandbox is green)
 
-1. Android SDK + NDK r28c environment available.
-2. `tools/build/build-universal-apk.sh` runs end-to-end.
+1. ~~Android SDK + NDK r28c environment available.~~ ✔ session 4.
+2. ~~`tools/build/build-universal-apk.sh` runs end-to-end.~~ ✔ session 4
+   (Gradle BUILD SUCCESSFUL → signed APK → verify-abi-apk.sh PASS 12/12).
 3. Horizon vendored at pin; adapter wired (`HorizonUpstream`
-   implementation inside the engine tree).
-4. `verify-abi-apk.sh` green on all four ABIs; install + `System.
-   loadLibrary` verified per ABI on device/emulator.
-5. Loopback session replaced by real engine session on a test device;
-   MTS-001 §15 acceptance list re-run with real numbers.
+   implementation inside the engine tree). — still open (native track).
+4. `verify-abi-apk.sh` green on all four ABIs ✔; **install + `System.
+   loadLibrary` verified per ABI on device/emulator** — OPEN (needs a
+   device: runbook §0).
+5. ~~Loopback session replaced by real engine session~~ ✔ host-side
+   (ENGINE_JAVA live test, Java 17 & 21); **on a test device** — OPEN
+   (runbook §1–§5: title screen, world load, movement, save, thermal).
+
+M2 is NOT complete until the device half of the runbook produces its
+evidence. The APK for it ships in the session-4 delivery
+(`ProjectAether-universal-0.1.0.apk`).
 
 
 ---

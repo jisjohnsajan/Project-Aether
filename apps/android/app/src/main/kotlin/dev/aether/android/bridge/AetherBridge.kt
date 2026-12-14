@@ -200,28 +200,28 @@ object AetherBridge {
 
     fun version(): AetherResult<String> {
         if (!libraryLoaded) return notLoaded
-        return try { outString(aether_version(LongArray(1))) } catch (t: Throwable) {
+        return try { val out = LongArray(1); outString(aether_version(out), out) } catch (t: Throwable) {
             AetherResult.Err(AETHER_ERR_GENERIC, "aether_version failed: ${t.message}")
         }
     }
 
     fun doctor(app: Long): AetherResult<String> {
         if (!libraryLoaded) return notLoaded
-        return try { outString(aether_doctor(app, LongArray(1))) } catch (t: Throwable) {
+        return try { val out = LongArray(1); outString(aether_doctor(app, out), out) } catch (t: Throwable) {
             AetherResult.Err(AETHER_ERR_GENERIC, "aether_doctor failed: ${t.message}")
         }
     }
 
     fun lastError(): AetherResult<String> {
         if (!libraryLoaded) return notLoaded
-        return try { outString(aether_last_error(LongArray(1))) } catch (t: Throwable) {
+        return try { val out = LongArray(1); outString(aether_last_error(out), out) } catch (t: Throwable) {
             AetherResult.Err(AETHER_ERR_GENERIC, "aether_last_error failed: ${t.message}")
         }
     }
 
     fun engineList(app: Long): AetherResult<String> {
         if (!libraryLoaded) return notLoaded
-        return try { outString(aether_engine_list(app, LongArray(1))) } catch (t: Throwable) {
+        return try { val out = LongArray(1); outString(aether_engine_list(app, out), out) } catch (t: Throwable) {
             AetherResult.Err(AETHER_ERR_GENERIC, "aether_engine_list failed: ${t.message}")
         }
     }
@@ -253,14 +253,14 @@ object AetherBridge {
 
     fun listWorlds(app: Long): AetherResult<String> {
         if (!libraryLoaded) return notLoaded
-        return try { outString(aether_list_worlds(app, LongArray(1))) } catch (t: Throwable) {
+        return try { val out = LongArray(1); outString(aether_list_worlds(app, out), out) } catch (t: Throwable) {
             AetherResult.Err(AETHER_ERR_GENERIC, "aether_list_worlds failed: ${t.message}")
         }
     }
 
     fun createWorld(app: Long, createJson: String): AetherResult<String> {
         if (!libraryLoaded) return notLoaded
-        return try { outString(aether_create_world(app, createJson, LongArray(1))) } catch (t: Throwable) {
+        return try { val out = LongArray(1); outString(aether_create_world(app, createJson, out), out) } catch (t: Throwable) {
             AetherResult.Err(AETHER_ERR_GENERIC, "aether_create_world failed: ${t.message}")
         }
     }
@@ -279,14 +279,14 @@ object AetherBridge {
 
     fun listControlProfiles(app: Long): AetherResult<String> {
         if (!libraryLoaded) return notLoaded
-        return try { outString(aether_list_control_profiles(app, LongArray(1))) } catch (t: Throwable) {
+        return try { val out = LongArray(1); outString(aether_list_control_profiles(app, out), out) } catch (t: Throwable) {
             AetherResult.Err(AETHER_ERR_GENERIC, "aether_list_control_profiles failed: ${t.message}")
         }
     }
 
     fun getControlProfile(app: Long, name: String): AetherResult<String> {
         if (!libraryLoaded) return notLoaded
-        return try { outString(aether_get_control_profile(app, name, LongArray(1))) } catch (t: Throwable) {
+        return try { val out = LongArray(1); outString(aether_get_control_profile(app, name, out), out) } catch (t: Throwable) {
             AetherResult.Err(AETHER_ERR_GENERIC, "aether_get_control_profile failed: ${t.message}")
         }
     }
@@ -305,7 +305,7 @@ object AetherBridge {
 
     fun getSettings(app: Long): AetherResult<String> {
         if (!libraryLoaded) return notLoaded
-        return try { outString(aether_get_settings(app, LongArray(1))) } catch (t: Throwable) {
+        return try { val out = LongArray(1); outString(aether_get_settings(app, out), out) } catch (t: Throwable) {
             AetherResult.Err(AETHER_ERR_GENERIC, "aether_get_settings failed: ${t.message}")
         }
     }
@@ -318,7 +318,7 @@ object AetherBridge {
 
     fun perfSnapshotJson(app: Long): AetherResult<String> {
         if (!libraryLoaded) return notLoaded
-        return try { outString(aether_perf_snapshot_json(app, LongArray(1))) } catch (t: Throwable) {
+        return try { val out = LongArray(1); outString(aether_perf_snapshot_json(app, out), out) } catch (t: Throwable) {
             AetherResult.Err(AETHER_ERR_GENERIC, "aether_perf_snapshot_json failed: ${t.message}")
         }
     }
@@ -330,7 +330,7 @@ object AetherBridge {
      */
     fun pollEvent(app: Long): AetherResult<String> {
         if (!libraryLoaded) return notLoaded
-        return try { outString(aether_poll_event(app, LongArray(1))) } catch (t: Throwable) {
+        return try { val out = LongArray(1); outString(aether_poll_event(app, out), out) } catch (t: Throwable) {
             AetherResult.Err(AETHER_ERR_GENERIC, "aether_poll_event failed: ${t.message}")
         }
     }

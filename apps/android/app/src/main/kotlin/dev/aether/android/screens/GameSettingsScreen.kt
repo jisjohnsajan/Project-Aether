@@ -172,14 +172,14 @@ fun GameSettingsScreen(
                     FilterChip(
                         selected = !draft.input.leftHanded,
                         onClick = {
-                            save(draft.copy(input = draft.input.copy(handedness = Handedness.Right)))
+                            save(draft.copy(input = draft.input.copy(leftHanded = false)))
                         },
                         label = { Text(stringResource(R.string.settings_right)) },
                     )
                     FilterChip(
                         selected = draft.input.leftHanded,
                         onClick = {
-                            save(draft.copy(input = draft.input.copy(handedness = Handedness.Left)))
+                            save(draft.copy(input = draft.input.copy(leftHanded = true)))
                         },
                         label = { Text(stringResource(R.string.settings_left)) },
                     )

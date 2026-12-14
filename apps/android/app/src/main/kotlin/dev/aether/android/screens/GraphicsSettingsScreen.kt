@@ -270,7 +270,7 @@ private fun ChipSlider(
     initial: Float,
     valueRange: ClosedFloatingPointRange<Float>,
     steps: Int,
-    label: (Float) -> String,
+    label: @Composable (Float) -> String,
     onCommit: (Float) -> Unit,
 ) {
     var local by remember(initial) {

@@ -58,7 +58,10 @@ object GraphicsCapability {
     fun detect(context: Context): GraphicsReport {
         val pm = context.packageManager
         val vulkanVersion = pm.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION)
-        val vulkanClass = pm.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_CLASS)
+        // "android.hardware.vulkan.level" is the Vulkan capability-class
+        // feature; the SDK does not expose it as a PackageManager constant, so
+        // the string form is used (hasSystemFeature takes the raw name).
+        val vulkanClass = pm.hasSystemFeature("android.hardware.vulkan.level")
 
         // getSystemService(Class) is available from API 23+; returns null only on
         // exotic devices — treat as "no info" rather than crashing.

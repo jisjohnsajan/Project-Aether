@@ -1,0 +1,34 @@
+[package]
+name = "aether-java-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "EngineId::Java implementation: bridges the session system (GameEngine contract) to the genuine in-process JVM launch chain (metadata -> verified files -> jvm-host -> net.minecraft.client.main.Main)"
+
+[features]
+default = []
+# Host-side convenience ONLY: fetch the Mojang manifest / version detail
+# over the network when a version is not installed locally. Mobile builds
+# stay TLS-free (transport belongs to the platform layer — see the
+# session-3 cross-check log and ADR-012); on Android files are side-loaded
+# per docs/android-runbook.md.
+http = ["metadata/http"]
+
+[dependencies]
+aether-api.workspace = true
+aether-foundation.workspace = true
+# Parsing + verification only; NO version-manager dependency on purpose —
+# its manifest-level `features = ["http"]` would drag ureq into Android.
+metadata = { workspace = true }
+library-manager.workspace = true
+game-launcher.workspace = true
+runtime-manager.workspace = true
+jvm-host.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+aether-foundation.workspace = true
+jvm-host.workspace = true

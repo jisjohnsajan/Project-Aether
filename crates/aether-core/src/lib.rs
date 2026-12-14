@@ -130,6 +130,11 @@ impl AetherApp {
 
         let mut engines = EngineManager::new();
         engines.register(Box::new(HorizonAdapter::new()));
+        // The genuine Java engine (session-4): bridges the session system to
+        // the verified in-process JVM launch chain. Bound to the same data
+        // root the app was opened with; version via AETHER_MC_VERSION.
+        #[cfg(feature = "java-engine")]
+        engines.register(Box::new(aether_java_engine::JavaEngine::new(root.root().to_path_buf())));
         #[cfg(feature = "test-engine")]
         engines.register(Box::new(aether_test_engine::LoopbackEngine::new()));
 

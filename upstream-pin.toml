@@ -27,3 +27,31 @@ version = "0.18.1"
 license = "Apache-2.0 OR MIT"
 role = "Engine B research candidate (Rust JVM). Evaluation gates in docs/engine-research/jvm-research-plan.md."
 notes = "Async JVM with Cranelift JIT, Immix GC, Java 8-25 conformance (1,621 tests), aarch64 + x86_64 + riscv64, wasm32-wasip3. ~4.84x slower than OpenJDK C2 geomean at audit time."
+
+# --- session 4 (M2) pins ---
+
+[[upstream]]
+name = "android-openjdk-multiarch"
+repo = "https://github.com/PojavLauncherTeam/android-openjdk-build-multiarch"
+release = "jre17-ec28559"
+date = "2026-12-14"
+license = "GPL-2.0-with-classpath-exception (OpenJDK)"
+role = "The genuine mobile OpenJDK JRE 17 bundled in the universal APK for all four ABIs (both 32-bit)."
+notes = "Vendored by runtimes/openjdk-mobile/fetch-openjdk.sh (SHA256SUMS); every artifact ELF-audited (machine class, bionic-only DT_NEEDED closure, JNI_CreateJavaVM export). See ADR-012 and runtimes/openjdk-mobile/MANIFEST.md. Secondary: Termux openjdk-21 aarch64 (host-side Java 21 evidence; NOT bundled in the session-4 PoC APK)."
+
+[[upstream]]
+name = "gl4es"
+repo = "https://github.com/ptitSeb/gl4es"
+commit = "806c8089e60c2a266588f2580a4a3d90452c7b6d"
+date = "2026-12-14"
+license = "MIT"
+role = "Desktop-GL → GLES translation layer bundled in the universal APK for all four ABIs (ADR-013)."
+notes = "Vendored on demand by tools/build/fetch-gl4es.sh; built per ABI via NDK toolchain file (fresh build dir per ABI — cached reconfigure produced wrong-machine binaries, found and fixed by the verification gate). Compilation is NOT a rendering claim."
+
+[[upstream]]
+name = "xtool"
+repo = "https://github.com/xtool-org/xtool"
+date = "2026-12-14"
+license = "MIT"
+role = "iOS app-layer build tooling (cross-platform Xcode replacement) — removes the macOS requirement for building/signing/installing the Swift app layer. Does NOT address the iOS JVM research track. Evaluation: docs/ios/XTOOL_EVALUATION.md."
+notes = "~18k stars, actively maintained; SwiftPM-based. Hands-on evaluation deferred to the iOS milestone (needs Apple developer account + device); pin an exact version/tag when first consumed."

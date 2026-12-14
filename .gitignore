@@ -18,3 +18,22 @@ apps/ios/Libs/
 /.cargo-home/
 /.rustup-home/
 /.tmp/
+
+# Mobile OpenJDK runtime artifacts (vendored on demand; see runtimes/openjdk-mobile/MANIFEST.md)
+runtimes/openjdk-mobile/**/*.tar.xz
+runtimes/openjdk-mobile/**/*.deb
+apps/android/local.properties
+
+# Session 4: staged APK assets are RE-CREATED by tools/build/build-universal-apk.sh
+# from the vendored (gitignored) runtime tarballs — never committed (146 MB).
+apps/android/app/src/main/assets/jre/
+
+# Gradle build state (project-local caches, build outputs, wrapper dists)
+apps/android/.gradle/
+apps/android/app/build/
+
+# Vanilla game logs produced by live engine runs (evidence lives in docs/build-logs)
+engines/java/logs/
+
+# Vendored-on-demand upstream source trees (fetched by tools/build/fetch-*.sh; pins in upstream-pin.toml)
+native-libraries/

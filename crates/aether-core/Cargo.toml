@@ -7,10 +7,14 @@ authors.workspace = true
 description = "Application orchestration: wires storage, settings, worlds, controls, engine manager and telemetry (MTS-001 Layer C)"
 
 [features]
-default = ["test-engine"]
+default = ["test-engine", "java-engine"]
 # Registers the LoopbackEngine diagnostic harness. Off for mobile
 # distribution builds (aether-ffi --no-default-features).
 test-engine = ["dep:aether-test-engine"]
+# Registers the Java GameEngine (EngineId::Java): the genuine in-process
+# JVM launch chain. ON by default (the main path) and always on for
+# Android builds (aether-ffi `android-jni` implies it).
+java-engine = ["dep:aether-java-engine"]
 
 [dependencies]
 aether-api.workspace = true
@@ -23,6 +27,7 @@ aether-performance.workspace = true
 aether-engine-manager.workspace = true
 horizon-adapter.workspace = true
 aether-test-engine = { workspace = true, optional = true }
+aether-java-engine = { workspace = true, optional = true }
 serde.workspace = true
 serde_json.workspace = true
 toml.workspace = true

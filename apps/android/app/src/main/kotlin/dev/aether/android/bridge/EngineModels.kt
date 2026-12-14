@@ -2,7 +2,7 @@
 
 package dev.aether.android.bridge
 
-import kotlinx.serialization.Json
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString

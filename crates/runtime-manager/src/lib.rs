@@ -364,7 +364,7 @@ pub fn adoptium_latest_jdk(
     arch: &str,
     timeout_secs: u64,
 ) -> Result<(String, Option<String>, String)> {
-    let api = format!("{ADOPTIUM_API}/v3/assets/latest/{major}?architecture={arch}&image_type=jdk&os={os}");
+    let api = format!("{ADOPTIUM_API}/v3/assets/latest/{major}/hotspot?architecture={arch}&image_type=jdk&os={os}");
     let txt = metadata::http_get_text(&api, timeout_secs)?;
     let v: serde_json::Value = serde_json::from_str(&txt)?;
     let package = v

@@ -55,6 +55,7 @@ dependencies = [
  "aether-api",
  "aether-controls",
  "aether-engine-manager",
+ "aether-java-engine",
  "aether-logging",
  "aether-performance",
  "aether-settings",
@@ -128,6 +129,22 @@ dependencies = [
  "aether-world-manager",
  "classfile-probe",
  "serde_json",
+]
+
+[[package]]
+name = "aether-java-engine"
+version = "0.1.0"
+dependencies = [
+ "aether-api",
+ "aether-foundation",
+ "game-launcher",
+ "jvm-host",
+ "library-manager",
+ "metadata",
+ "runtime-manager",
+ "serde",
+ "serde_json",
+ "thiserror",
 ]
 
 [[package]]

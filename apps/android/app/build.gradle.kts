@@ -74,7 +74,7 @@ kotlin {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
+    val composeBom = platform("androidx.compose:compose-bom:2025.06.00")
     implementation(composeBom)
 
     // Compose UI stack.
@@ -97,6 +97,11 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
     // Coroutines used by the repository event/perf pollers.
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+
+    // JRE asset extraction (JreInstaller): tar + xz decompression for the
+    // bundled mobile OpenJDK archives (M2, session 4).
+    implementation("org.apache.commons:commons-compress:1.27.1")
+    implementation("org.tukaani:xz:1.10")
 
     // XML theme bridge only (Theme.Aether parent). All real UI is Compose.
     implementation("com.google.android.material:material:1.13.0")

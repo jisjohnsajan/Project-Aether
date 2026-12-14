@@ -33,6 +33,9 @@ members = [
     "crates/graphics-core",
     "crates/diagnostics",
     "tools/aether-cli",
+    # --- session 4: the Java GameEngine (EngineId::Java) bridging the session
+    # system to the genuine in-process JVM launch chain ---
+    "engines/java",
 ]
 
 [workspace.package]
@@ -71,6 +74,7 @@ input-core = { path = "crates/input-core" }
 input-java = { path = "crates/input-java" }
 graphics-core = { path = "crates/graphics-core" }
 diagnostics = { path = "crates/diagnostics" }
+aether-java-engine = { path = "engines/java" }
 
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

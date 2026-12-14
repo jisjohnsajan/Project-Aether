@@ -10,11 +10,15 @@ description = "C ABI and JNI bridge between the mobile frontends and the Aether 
 crate-type = ["cdylib", "rlib"]
 
 [features]
-default = ["test-engine"]
+default = ["test-engine", "java-engine"]
 # LoopbackEngine diagnostic harness — off for mobile distribution builds.
 test-engine = ["aether-core/test-engine"]
+# The genuine Java engine (EngineId::Java) — the main path; implied for
+# Android builds so every APK can host the in-process JVM chain.
+java-engine = ["aether-core/java-engine"]
 # JNI adapter for Android (Java_dev_aether_android_bridge_AetherBridge_*).
-android-jni = ["dep:jni"]
+# Android builds always carry the Java engine.
+android-jni = ["dep:jni", "java-engine"]
 
 [dependencies]
 aether-api.workspace = true

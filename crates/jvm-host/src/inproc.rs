@@ -239,6 +239,25 @@ impl InProcessJvm {
         }
     }
 
+    /// If a Java exception is pending on this thread, print it (plus its
+    /// stack trace) to this process's **stderr** and return true.
+    /// The diagnostic primitive for hosted-main failures: the JNI layer only
+    /// reports "Java exception was thrown" — this surfaces the real cause
+    /// (NoClassDefFoundError, UnsatisfiedLinkError, GLFW init, ...).
+    /// The exception remains pending afterwards (callers may still clear it).
+    pub fn describe_pending_exception(&self) -> bool {
+        let Ok(env) = self.env() else { return false };
+        match env.exception_check() {
+            Ok(true) => {
+                // Diagnostic output only; the JVM writes the pending
+                // exception + backtrace to the process stderr.
+                let _res = env.exception_describe();
+                true
+            }
+            _ => false,
+        }
+    }
+
     /// Call a static method whose arguments are all Java strings and whose
     /// return value is an object; returns whether the result was non-null.
     /// This is the shape of the real verification call against Mojang code
@@ -278,10 +297,17 @@ impl InProcessJvm {
     /// Invoke `public static void main(String[] args)` on `class` — the exact
     /// entry point `net.minecraft.client.main.Main` exposes and the desktop
     /// `java` executable calls. Blocking; runs on the calling thread.
+    ///
+    /// `class` may be given dotted (`net.minecraft.client.main.Main`) or
+    /// slashed (`net/minecraft/client/main/Main`); it is normalized to the
+    /// internal form `FindClass` requires (a dotted name is the natural
+    /// caller-side spelling and previously failed with
+    /// `NoClassDefFoundError`).
     pub fn run_main(&self, class: &str, args: &[String]) -> Result<()> {
         let mut env = self.env()?;
+        let binary = class.replace('.', "/");
         env.with_local_frame(64, |env| {
-            let class_ref: JClass = env.find_class(class)?;
+            let class_ref: JClass = env.find_class(&binary)?;
             let string_class: JClass = env.find_class("java/lang/String")?;
             let array = env
                 .new_object_array(args.len() as i32, string_class, JObject::null())?;

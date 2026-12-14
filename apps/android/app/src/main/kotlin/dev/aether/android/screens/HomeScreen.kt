@@ -112,29 +112,42 @@ fun HomeScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                val free = storage.freeBytes
-                val total = storage.totalBytes
+                // The core reports {root, used_bytes}; free/total come from
+                // the filesystem itself (StatFs on the real root path).
+                val rootPath = storage.root ?: "—"
+                Text(
+                    rootPath,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Text(
                     stringResource(
                         R.string.home_storage_free_fmt,
-                        formatBytes(free),
-                        formatBytes(total),
+                        formatBytes(storage.usedBytes),
+                        formatBytes(0L),
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                storage.rootPath?.let { path ->
+                val stat = runCatching { android.os.StatFs(rootPath) }.getOrNull()
+                if (stat != null) {
+                    val free = stat.availableBytes
+                    val total = stat.totalBytes
+                    val used = if (total > free) total - free else (storage.usedBytes ?: 0L)
                     Text(
-                        path,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        stringResource(
+                            R.string.home_storage_free_fmt,
+                            formatBytes(free),
+                            formatBytes(total),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
                     )
-                }
-                if (total != null && total > 0 && free != null) {
-                    Spacer(Modifier.height(8.dp))
-                    LinearProgressIndicator(
-                        progress = { (1.0 - free.toDouble() / total).toFloat() },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    if (total > 0) {
+                        Spacer(Modifier.height(8.dp))
+                        LinearProgressIndicator(
+                            progress = { (used.toDouble() / total).toFloat() },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             }
         }

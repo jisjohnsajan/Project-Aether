@@ -93,22 +93,34 @@ fun InstallScreen() {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    storage.rootPath ?: "—",
+                    storage.root ?: "—",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
                     stringResource(
-                        R.string.home_storage_free_fmt,
-                        formatBytes(storage.freeBytes),
-                        formatBytes(storage.totalBytes),
+                        R.string.install_used_bytes_fmt,
+                        formatBytes(storage.usedBytes ?: 0L),
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                if (storage.totalBytes != null && storage.totalBytes > 0 && storage.freeBytes != null) {
+                val stat = runCatching { android.os.StatFs(storage.root ?: "/") }.getOrNull()
+                if (stat != null && stat.totalBytes > 0) {
+                    val free = stat.availableBytes
+                    val total = stat.totalBytes
+                    val used = if (total > free) total - free else 0L
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(
+                            R.string.home_storage_free_fmt,
+                            formatBytes(free),
+                            formatBytes(total),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                     Spacer(Modifier.height(8.dp))
                     LinearProgressIndicator(
-                        progress = { (1.0 - storage.freeBytes.toDouble() / storage.totalBytes).toFloat() },
+                        progress = { (used.toDouble() / total).toFloat() },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }

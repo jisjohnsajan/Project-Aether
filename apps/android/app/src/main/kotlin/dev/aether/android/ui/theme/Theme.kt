@@ -2,7 +2,7 @@ package dev.aether.android.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.isSystemInDarkTheme
+import androidx.compose.foundation.isSystemInDarkTheme
 
 /**
  * The single Aether Material3 theme.

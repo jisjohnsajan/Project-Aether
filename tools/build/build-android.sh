@@ -31,7 +31,7 @@ for entry in "${ABIS[@]}"; do
   abi="${entry%%:*}"
   target="${entry##*:}"
   echo "==> building libaether_ffi.so for $abi ($target)"
-  cargo ndk -t "$target" -o "$JNI_DIR/$abi" build --release \
+  cargo ndk -t "$target" -o "$JNI_DIR" build --release \
       -p aether-ffi --no-default-features --features android-jni
 done
 
