@@ -139,28 +139,36 @@ Every run must attach `adb logcat -d > m2-device-<date>.log` evidence
 under `docs/build-logs/`; failures record their exact stack trace — the
 runbook exists so failures are precise, not hidden.
 
-## 8. Release asset publication
+## 8. Release asset publication — PUBLISHED
 
-The APK must be published as a **GitHub release asset** — never committed
-into ordinary Git history (the 209 MB binary stays out of the repo; its
-SHA-256 and signing digest are recorded in §2/§3 and in
+The APK is published as a **GitHub release asset** — never committed into
+ordinary Git history (the 209 MB binary stays out of the repo; its SHA-256
+and signing digest are recorded in §2/§3 and in
 `tools/release/RELEASE_NOTES-v0.1.0.md`, which also documents the
 verify-after-download commands).
 
-Publication is one idempotent command (requires a PAT with repo
-permissions):
+| Field | Value |
+| --- | --- |
+| Release | https://github.com/jisjohnsajan/Project-Aether/releases/tag/v0.1.0 (id 481111263, marked **prerelease**) |
+| Asset | https://github.com/jisjohnsajan/Project-Aether/releases/download/v0.1.0/ProjectAether-universal-0.1.0.apk |
+| Asset size | 209 082 342 bytes, state `uploaded` |
+| SHA-256 (GitHub's own asset digest) | `a2830ea6edca61aaa97b2cc2c5e2a189df55e86c9ac06f51a1c5e7dd426ed530` — matches §2 exactly |
+| Notes body | `tools/release/RELEASE_NOTES-v0.1.0.md` (artifact facts, verify commands, verified/not-verified boundary, trademark disclaimer) |
+
+Independent verification (2026-12-14, post-publication):
+
+```text
+GET /releases/tags/v0.1.0 → tag v0.1.0, prerelease, 1 asset:
+  ProjectAether-universal-0.1.0.apk, 209082342 bytes, state=uploaded,
+  digest sha256:a2830ea6edca61aaa97b2cc2c5e2a189df55e86c9ac06f51a1c5e7dd426ed530
+GET .../releases/download/v0.1.0/ProjectAether-universal-0.1.0.apk
+  → HTTP 302 → 200, content-length 209082342
+```
+
+Re-publication (if ever needed) is one idempotent command — the script
+updates notes and replaces a stale asset:
 
 ```sh
 GITHUB_TOKEN=<token> tools/release/publish-github-release.sh \
   ProjectAether-universal-0.1.0.apk v0.1.0
 ```
-
-**Publication status at the time of this report: NOT YET EXECUTED.** The
-publishing script, the signing script and the release notes are committed
-with this delivery; the actual release could not be created from this
-sandbox (no stored token — the session-scoped credential of the earlier
-push is gone — and the unauthenticated API quota was exhausted), so the
-release/tag `v0.1.0` does not exist on the remote yet. Run the command
-above once with a token to publish; the script creates the tag
-(`v0.1.0`, marked prerelease), uploads the APK, prints the asset URL, and
-is safe to re-run (it updates notes and replaces a stale asset).

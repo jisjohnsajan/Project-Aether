@@ -109,7 +109,9 @@ forbids claiming device compatibility without a device.
 
 M2 is NOT complete until the device half of the runbook produces its
 evidence. The APK for it ships in the session-4 delivery
-(`ProjectAether-universal-0.1.0.apk`).
+(`ProjectAether-universal-0.1.0.apk`), published as the GitHub release
+asset: https://github.com/jisjohnsajan/Project-Aether/releases/tag/v0.1.0
+(facts and checksums in DELIVERY_REPORT.md).
 
 
 ---
