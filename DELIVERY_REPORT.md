@@ -8,8 +8,20 @@ Date: 2026-12-14 · Repository: github.com/jisjohnsajan/Project-Aether
 > misdiagnosis (NOT missing libraries). Corrected release candidate:
 > **v0.1.1-rc1** — investigation log
 > `docs/build-logs/2026-12-14-session5-v0.1.0-investigation.md`, release
-> notes `tools/release/RELEASE_NOTES-v0.1.1-rc1.md`. v0.1.0 stays published
-> unchanged below.
+> notes `tools/release/RELEASE_NOTES-v0.1.1-rc1.md`.
+>
+> **v0.1.1-rc1 PUBLISHED (session 5):**
+> https://github.com/jisjohnsajan/Project-Aether/releases/tag/v0.1.1-rc1
+> — release id 481155018, prerelease, target_commitish `b3a9fdf` (the fix
+> commit, now on origin/main). Asset `ProjectAether-universal-0.1.1-rc1.apk`,
+> 209 102 822 bytes; GitHub's own asset digest
+> `sha256:5cdbcc43f8be3f3f3ba35bb97a07cec31c822cb3dc7de5952ea3ed613ea9dd98`
+> matches the locally gated artifact exactly. Independent post-publication
+> verification: hardened `tools/validation/verify-abi-apk.sh` → PASS;
+> `apksigner verify` → Verifies (v3, new dev cert `7a232644…`); download
+> endpoint 302 → 200 with content-length 209102822. Still NOT
+> device-verified — the RC awaits `docs/android-runbook.md` acceptance;
+> v0.1.0 remains published below with its checksum unchanged.
 
 ## 1. Commit
 
