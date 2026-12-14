@@ -110,10 +110,17 @@ fun AetherApp() {
         )
     }
 
-    // Picks the engine id for "Play" taps: first registered engine, else the
-    // native Horizon engine id (0).
+    // Picks the engine id for "Play" taps. v0.1.1 fix (v0.1.0 root cause):
+    // firstOrNull() picked the FIRST REGISTERED engine — Horizon (native,
+    // id 0) — which honestly answers Unavailable (upstream not vendored),
+    // and the session screen then wrongly rendered "APK does not include
+    // libaether_ffi.so". Prefer the engine this build can actually run:
+    // ENGINE_JAVA (id 1, the in-process JVM chain) when registered, else
+    // the first listed engine, else the native id.
     fun playWorld(worldId: String) {
-        val engineId = AetherRepository.state.value.engines.firstOrNull()?.id
+        val engines = AetherRepository.state.value.engines
+        val engineId = engines.firstOrNull { it.id == AetherBridge.AETHER_ENGINE_JAVA }?.id
+            ?: engines.firstOrNull()?.id
             ?: AetherBridge.AETHER_ENGINE_NATIVE
         navController.navigate(Routes.session(worldId, engineId)) { launchSingleTop = true }
     }

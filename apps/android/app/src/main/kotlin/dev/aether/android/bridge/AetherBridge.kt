@@ -2,6 +2,8 @@
 
 package dev.aether.android.bridge
 
+import android.util.Log
+
 /**
  * JNI boundary for the Project Aether Rust core (`libaether_ffi.so`), generated
  * against platform/include/aether.h (AETHER_ABI_VERSION 1).
@@ -30,6 +32,8 @@ package dev.aether.android.bridge
  * [AetherResult] values so the UI can surface failures without crashing.
  */
 object AetherBridge {
+
+    private const val TAG = "AetherBridge"
 
     // ------------------------------------------------------------------
     // aether_status
@@ -69,21 +73,43 @@ object AetherBridge {
     /**
      * True once `System.loadLibrary("aether_ffi")` succeeded. False in builds
      * that ship without the native core — the UI routes to an honest
-     * "Engine not bundled in this build" diagnostic instead of crashing.
+     * "Native core could not load" diagnostic (with the real reason)
+     * instead of crashing.
      */
     @Volatile
     var libraryLoaded: Boolean = false
         private set
 
+    /**
+     * The REAL reason `System.loadLibrary("aether_ffi")` failed (exception
+     * class + message), or null when the load succeeded. v0.1.0 swallowed
+     * this behind a generic "not bundled" screen; it is now logged with the
+     * original stack trace at startup AND shown on the diagnostic screen so
+     * a genuine load failure is never hidden behind a fallback.
+     */
+    @Volatile
+    var libraryLoadError: String? = null
+        private set
+
     init {
         // Loading is guarded: a debug APK without jniLibs must still open.
+        // The failure is NEVER swallowed silently: logged with the original
+        // stack trace and preserved for the diagnostic UI.
         libraryLoaded = try {
             System.loadLibrary("aether_ffi")
             true
-        } catch (t: UnsatisfiedLinkError) {
-            false
         } catch (t: Throwable) {
+            libraryLoadError = "${t.javaClass.simpleName}: ${t.message}"
+            Log.e(
+                TAG,
+                "System.loadLibrary(\"aether_ffi\") failed — diagnostic screen " +
+                    "will show: $libraryLoadError",
+                t,
+            )
             false
+        }
+        if (libraryLoaded) {
+            Log.i(TAG, "System.loadLibrary(\"aether_ffi\") OK — native core bundled")
         }
     }
 

@@ -2,6 +2,15 @@
 
 Date: 2026-12-14 · Repository: github.com/jisjohnsajan/Project-Aether
 
+> **Session-5 addendum (same date, later):** v0.1.0's reported symptom
+> "Engine not bundled … does not include libaether_ffi.so" was investigated
+> on the exact published bits and root-caused to an app-side misrouting +
+> misdiagnosis (NOT missing libraries). Corrected release candidate:
+> **v0.1.1-rc1** — investigation log
+> `docs/build-logs/2026-12-14-session5-v0.1.0-investigation.md`, release
+> notes `tools/release/RELEASE_NOTES-v0.1.1-rc1.md`. v0.1.0 stays published
+> unchanged below.
+
 ## 1. Commit
 
 | Field | Value |

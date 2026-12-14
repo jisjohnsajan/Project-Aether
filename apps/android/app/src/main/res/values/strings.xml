@@ -228,6 +228,15 @@
     <string name="engine_not_bundled_body">This APK does not include libaether_ffi.so or its engine. Build the Rust core for Android (see apps/android/README.md) and rebuild. This screen never simulates gameplay.</string>
     <string name="engine_not_bundled_version_fmt">Core version: %1$s</string>
 
+    <!-- Honest session diagnostics (v0.1.1: v0.1.0 rendered every failure
+         as the false "not bundled" screen above; each case now carries its
+         REAL reason from the core or the actual load exception). -->
+    <string name="native_core_not_loaded_title">Native core could not load</string>
+    <string name="native_core_not_loaded_body">libaether_ffi.so could not be loaded in this app process. The real error appears below (also logged at startup). This screen never simulates gameplay.</string>
+    <string name="engine_unavailable_title">Engine unavailable</string>
+    <string name="engine_unavailable_body">The native core is loaded, but the engine answered \"unavailable\" for this session. The engine\'s own reason appears below (also in logcat).</string>
+    <string name="engine_unavailable_core_ok_fmt">Native core loaded: %1$s</string>
+
     <!-- About -->
     <string name="about_title">About</string>
     <string name="about_core_section">Core</string>

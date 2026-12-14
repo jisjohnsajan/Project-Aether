@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -116,11 +117,29 @@ fun GameSessionScreen(
         }
     }
 
-    val engineUnavailable = !state.nativeAvailable ||
-        (session is SessionState.Failed && session.status == AetherBridge.AETHER_ERR_UNAVAILABLE)
-
-    if (engineUnavailable) {
-        EngineNotBundled(state = state, onExit = onExitSession)
+    // ------------------------------------------------------------------
+    // Honest failure routing (v0.1.1 fix — see the v0.1.0 investigation):
+    // v0.1.0 rendered THREE different failure modes as one false
+    // "This APK does not include libaether_ffi.so" screen. Each case now
+    // gets its own diagnostic carrying the REAL reason:
+    //   1. native core failed to load        -> "Native core could not load"
+    //      + the actual exception text (never swallowed);
+    //   2. engine answered Unavailable         -> "Engine unavailable" + the
+    //      engine's own message (e.g. Horizon not vendored / Java engine
+    //      runtime not found / still initializing);
+    //   3. any other session failure          -> status + reason.
+    // ------------------------------------------------------------------
+    if (!state.nativeAvailable) {
+        NativeCoreNotLoaded(state = state, onExit = onExitSession)
+        return
+    }
+    val failed = session as? SessionState.Failed
+    if (failed != null && failed.status == AetherBridge.AETHER_ERR_UNAVAILABLE) {
+        EngineUnavailable(state = state, failed = failed, onExit = onExitSession)
+        return
+    }
+    if (failed != null) {
+        SessionFailed(state = state, failed = failed, onExit = onExitSession)
         return
     }
 
@@ -268,11 +287,17 @@ fun GameSessionScreen(
 }
 
 // ---------------------------------------------------------------------------
-// Diagnostic state (honest, never a simulated game)
+// Diagnostics — honest, each carrying its REAL reason; never a simulated game.
+// v0.1.0 showed one false "This APK does not include libaether_ffi.so" screen
+// for all three failure classes (the reported v0.1.0 issue).
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun EngineNotBundled(state: AppState, onExit: () -> Unit) {
+private fun DiagnosticScaffold(
+    title: String,
+    onExit: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -282,30 +307,111 @@ private fun EngineNotBundled(state: AppState, onExit: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            stringResource(R.string.engine_not_bundled_title),
+            title,
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.error,
         )
         Spacer(Modifier.height(12.dp))
-        Text(
-            stringResource(R.string.engine_not_bundled_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        val coreVersion = state.coreVersion
-        if (coreVersion != null) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                stringResource(R.string.engine_not_bundled_version_fmt, coreVersion),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        content()
         Spacer(Modifier.height(24.dp))
         PrimaryButton(
             text = stringResource(R.string.session_exit),
             onClick = onExit,
         )
+    }
+}
+
+/** Case 1 — the native core itself failed to load: show the REAL exception. */
+@Composable
+private fun NativeCoreNotLoaded(state: AppState, onExit: () -> Unit) {
+    DiagnosticScaffold(
+        title = stringResource(R.string.native_core_not_loaded_title),
+        onExit = onExit,
+    ) {
+        Text(
+            text = stringResource(R.string.native_core_not_loaded_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        // The actual exception behind the failure — never swallowed:
+        // AetherBridge preserves and logs it (Log.e, full stack) at startup.
+        AetherBridge.libraryLoadError?.let { err ->
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = err,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        state.coreVersion?.let {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.engine_not_bundled_version_fmt, it),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** Case 2 — the engine answered Unavailable: show the engine's own reason. */
+@Composable
+private fun EngineUnavailable(state: AppState, failed: SessionState.Failed, onExit: () -> Unit) {
+    DiagnosticScaffold(
+        title = stringResource(R.string.engine_unavailable_title),
+        onExit = onExit,
+    ) {
+        Text(
+            text = stringResource(R.string.engine_unavailable_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            // The engine's REAL message, e.g. "Horizon upstream not vendored
+            // in this build…" or the Java engine's runtime status — carried up
+            // through aether_last_error since v0.1.1.
+            text = failed.reason,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+        )
+        if (state.coreVersion != null) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.engine_unavailable_core_ok_fmt, state.coreVersion!!),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** Case 3 — any other session failure: status + real reason. */
+@Composable
+private fun SessionFailed(state: AppState, failed: SessionState.Failed, onExit: () -> Unit) {
+    DiagnosticScaffold(
+        title = stringResource(R.string.session_failed_title),
+        onExit = onExit,
+    ) {
+        Text(
+            text = "status ${failed.status} — ${AetherBridge.statusText(failed.status)}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = failed.reason,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+        )
+        if (state.coreVersion != null) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.engine_not_bundled_version_fmt, state.coreVersion!!),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

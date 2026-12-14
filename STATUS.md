@@ -1,9 +1,20 @@
 # STATUS — the honest scoreboard
 
-Updated: 2026-12-14, end of session 4 (M2 in-sandbox execution). This file
-separates what was **actually built and verified** from everything else,
-because the build prompt forbids claiming success without build output and
-forbids claiming device compatibility without a device.
+Updated: 2026-12-14, session 5 (v0.1.0 release investigation + v0.1.1-rc1).
+This file separates what was **actually built and verified** from
+everything else, because the build prompt forbids claiming success
+without build output and forbids claiming device compatibility without
+a device.
+
+## Session 5 — v0.1.0 "engine not bundled" investigation (evidence: docs/build-logs/2026-12-14-session5-v0.1.0-investigation.md)
+
+| Item | Evidence |
+| --- | --- |
+| **Reported issue reproduced as a deterministic code path, not a packaging defect**: the published v0.1.0 APK (downloaded fresh; SHA-256 == published) contains every entry for all four ABIs, all `.so` uncompressed + 16 KiB-aligned + correct ELF machines + bionic-only DT_NEEDED; `System.loadLibrary` has no packaging-level failure mode | ZIP/ELF audit in the session-5 log |
+| **Root cause**: Play selected the first registered engine = Horizon (id 0, honestly Unavailable since upstream is not vendored) and `GameSessionScreen` rendered ANY Unavailable as the false "APK does not include libaether_ffi.so" screen; `AetherBridge` also swallowed load exceptions with no logging | code trace in the session-5 log |
+| **Fix (v0.1.1-rc1)**: Play prefers ENGINE_JAVA (id 1); three honest diagnostics (real load exception / engine's own reason via `aether_last_error` / status+reason); "still initializing" message; load failures logged with stack traces | app sources; fix strings verified present in the built APK's resources/DEX |
+| **RC rebuilt + gated**: `gradlew assembleRelease` → BUILD SUCCESSFUL; native libs reused bit-identical from v0.1.0 (all 8 SHA-256 equal); new dev cert; `apksigner verify` → Verifies; hardened `verify-abi-apk.sh` → PASS | session-5 log §5 |
+| **RC NOT device-verified** — labeled release candidate for exactly that reason; v0.1.0 stays published untouched | runbook acceptance open |
 
 ## Session 4 — M2 in-sandbox (evidence: docs/build-logs/2026-12-14-session4.md)
 

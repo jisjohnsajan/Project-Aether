@@ -78,7 +78,8 @@ object AetherRepository {
             _state.update {
                 it.copy(
                     nativeAvailable = false,
-                    initError = "libaether_ffi.so is not bundled in this build",
+                    initError = "libaether_ffi.so failed to load: " +
+                        (AetherBridge.libraryLoadError ?: "unknown load error"),
                 )
             }
             return
@@ -95,12 +96,18 @@ object AetherRepository {
                 }
         }
         // 2. Create the core handle (core creates its directory tree itself).
+        //    NOTE: this runs AFTER JRE extraction above — first-launch JRE
+        //    extraction (a 38 MB tar.xz -> ~200 MB tree) can take tens of
+        //    seconds; during that window coreReady is false and the session
+        //    screen must say "still initializing", NOT "not bundled".
         val handle = AetherBridge.appCreate(root.absolutePath)
         if (handle == 0L) {
             _state.update {
                 it.copy(
                     nativeAvailable = true,
-                    initError = "aether_app_create failed — see aether_last_error",
+                    initError = "aether_app_create failed — " +
+                        (AetherBridge.lastError().valueOrNull()
+                            ?: "see aether_last_error"),
                 )
             }
             return
@@ -330,11 +337,25 @@ object AetherRepository {
             SessionState.Idle, is SessionState.Failed -> Unit
         }
         if (appHandle == 0L) {
+            // v0.1.0 bug (root cause of the false "not bundled" report):
+            // appHandle==0 during first-run JRE extraction produced
+            // Failed(UNAVAILABLE, "core not available"), which the session
+            // screen then rendered as "APK does not include libaether_ffi.so"
+            // — a false claim. Say what is actually happening.
             _state.update {
                 it.copy(
                     session = SessionState.Failed(
                         AetherBridge.AETHER_ERR_UNAVAILABLE,
-                        "core not available in this build",
+                        if (!AetherBridge.libraryLoaded) {
+                            "native core not loaded: " +
+                                (AetherBridge.libraryLoadError ?: "unknown")
+                        } else if (!it.coreReady) {
+                            "core is still initializing (first-run JRE extraction " +
+                                "and app setup) — try again in a moment"
+                        } else {
+                            "core not available (app create failed): " +
+                                (it.initError ?: "unknown")
+                        },
                     )
                 )
             }
@@ -358,7 +379,18 @@ object AetherRepository {
             }
             is AetherBridge.AetherResult.Err -> {
                 cancelSessionJobs()
-                _state.update { it.copy(session = SessionState.Failed(r.status, r.message)) }
+                // v0.1.0 bug (root cause of the false "not bundled" report):
+                // the engine's REAL reason (e.g. "Horizon upstream not vendored
+                // in this build…", or the Java engine's own unavailable message)
+                // was dropped in favor of the generic statusText. Fetch the
+                // core's aether_last_error and carry it into the UI state.
+                val realReason = when (val e = AetherBridge.lastError()) {
+                    is AetherBridge.AetherResult.Success -> e.value
+                    else -> null
+                }?.takeIf { it.isNotBlank() }
+                val reason = realReason ?: r.message
+                Log.w(TAG, "sessionStart(engine=$engineId) failed ${r.status}: $reason")
+                _state.update { it.copy(session = SessionState.Failed(r.status, reason)) }
             }
         }
     }
