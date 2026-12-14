@@ -6,8 +6,11 @@ Date: 2026-12-14 · Repository: github.com/jisjohnsajan/Project-Aether
 
 | Field | Value |
 | --- | --- |
-| M2 implementation commit (produced the APK) | **`9c3a87924b7643e3cedefce61548f41ae13319b2`** — "M2 in-sandbox: ENGINE_JAVA live-verified, mobile OpenJDK bundled, first universal APK (built+signed+verified)" (already on `origin/main`) |
-| Documentation + release-delivery commit | the commit that adds this file (post-M2 cleanup; documentation and tooling only, no working-code changes) |
+| M2 implementation commit (produced the APK) | **`9c3a87924b7643e3cedefce61548f41ae13319b2`** — "M2 in-sandbox: ENGINE_JAVA live-verified, mobile OpenJDK bundled, first universal APK (built+signed+verified)" |
+| Documentation + release-delivery commit (adds this report) | **`255dacd`** — "Post-M2 documentation and release-delivery cleanup (no working-code changes)" |
+| Release-record commit (publication URLs in §8) | **`8b7f958`** — "Release v0.1.0 published: record release/asset URLs in delivery docs" |
+
+All three are on `origin/main` of github.com/jisjohnsajan/Project-Aether.
 
 ## 2. Primary artifact
 
