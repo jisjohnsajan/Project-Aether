@@ -28,27 +28,34 @@ started).
   capability gating), logging with credential redaction, settings, world
   manager, control profiles, performance telemetry, version manager, and
   the C ABI + JNI layer: **81 tests passing**.
-* CLI (`aethercli`) with `doctor`/`selftest`: 19-check end-to-end selftest
+* CLI (`aethercli` at M0 time; today `aether` in `tools/aether-cli` — see
+  README quick start) with `doctor`/`selftest`: 19-check end-to-end selftest
   passing on this machine.
 * C-level ABI verification: 29/29 checks from real gcc-compiled C code.
 
-## M2 — First Android engine integration — **PENDING (seam READY)**
+## M2 — First Android engine integration — **IN-SANDBOX HALF EXECUTED (session 4); DEVICE HALF OPEN**
 
-The adapter, input mapping, session lifecycle, telemetry and UI session
-surface all exist and are tested; what remains needs a full Android
-toolchain + the vendored upstream: build engine per ABI, package, launch,
-graphics surface, playable world, touch movement, camera, FPS overlay, RAM.
-Recipe: docs/M0/ENGINE_INTEGRATION_PLAN.md.
+Session 4 (2026-12-14): ENGINE_JAVA live-verified on the host through the
+session system (real 1.20.1 → original `Main`, Java 17 + 21, Mojang's own
+"Is Modded: Probably not"), mobile OpenJDK 17 bundled for all four ABIs,
+gl4es built for all four ABIs, universal APK built/dev-signed/verified
+(DELIVERY_REPORT.md). What remains is the on-device half of
+`docs/android-runbook.md` (JNI_CreateJavaVM in the app process on an
+Android 10 phone, graphics surface, playable world, touch movement,
+camera, FPS overlay, RAM) — no device exists in the sandbox. Recipe:
+docs/M0/ENGINE_INTEGRATION_PLAN.md.
 
-## M3 — Universal APK — **READY (scripts), execution PENDING**
+## M3 — Universal APK — **EXECUTED (session 4): built, dev-signed, verified**
 
 `tools/build/build-android.sh` builds all four ABIs with cargo-ndk
 (16 KiB page alignment, `--no-default-features --features android-jni`),
 copies to `app/src/main/jniLibs`, then Gradle assembles the universal APK;
 `tools/validation/verify-abi-apk.sh` fails unless all four
-`lib/*/libaether_ffi.so` entries exist in the APK. Requires an
-SDK/NDK-equipped environment (none in this sandbox — stated plainly in
-STATUS.md).
+`lib/*/libaether_ffi.so` entries exist in the APK. **Executed in session
+4 with an SDK/NDK-equipped environment**: `ProjectAether-universal-0.1.0.apk`
+(209 082 342 bytes, development-signed, 12/12 gate pass — SHA-256 in
+DELIVERY_REPORT.md). On-device install/loadLibrary verification remains
+open (runbook §0).
 
 ## M4 — Application experience — **READY (source) + runtime DONE for core**
 

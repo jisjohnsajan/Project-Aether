@@ -1,5 +1,9 @@
 # TEST RESULTS — session 2 (genuine JVM launch chain)
 
+*Historical record of session 2 (137 tests came later, session 3; the
+current suite is 68 suites / 144 tests — see
+`docs/build-logs/2026-12-14-session4.md` and STATUS.md).*
+
 Host: Linux x86_64 sandbox, 2 cores, 4 GB RAM, rustc 1.100.1, OpenJDK
 21.0.13.1 (Debian). Every number below is from an actual run in this
 repository; nothing is extrapolated. Session 1's evidence (app-layer core,

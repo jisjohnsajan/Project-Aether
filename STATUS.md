@@ -9,7 +9,7 @@ forbids claiming device compatibility without a device.
 
 | Item | Evidence |
 | --- | --- |
-| Full test suite (now 27 crates + engines/java) | **68 suites, 144 passed, 0 failed** |
+| Full test suite (31 workspace members incl. engines/java) | **68 suites, 144 passed, 0 failed** |
 | **ENGINE_JAVA (id 1) implemented and live-verified through the session system** — `aether-java-engine` bridges session start → metadata → classpath → in-process `JNI_CreateJavaVM` → original `net.minecraft.client.main.Main` | live test `AETHER_LIVE=1 cargo test -p aether-java-engine` → ok, both runtimes |
 | **Real MC 1.20.1 hosted on Java 21** (system 21.0.13.1) | `AETHER-JAVA: JVM-CREATED java.version=21.0.13.1 ... MAIN-INVOKED net.minecraft.client.main.Main`; game's own crash report "Is Modded: Probably not", Failed to initialize GLFW (headless boundary) |
 | **Real MC 1.20.1 hosted on Java 17** (Temurin 17.0.21.1 via AETHER_LIBJVM) | same markers; LWJGL 3.3.1 build 7 in the game's own report; Mojang's required runtime for 1.20.1 |
@@ -23,17 +23,13 @@ forbids claiming device compatibility without a device.
 
 | Item | Evidence |
 | --- | --- |
-| Workspace builds (26 crates, Linux x86_64, rustc 1.100.1) | cargo build finished, 0 errors |
+| Workspace builds (Linux x86_64, rustc 1.100.1; 30 crates at the time, 31 members today incl. engines/java) | cargo build finished, 0 errors |
 | Unit + integration tests | **137 passed, 0 failed** |
 | **In-process JVM host** (dlopen libjvm.so → JNI_CreateJavaVM → class lookups → DestroyJavaVM), the Android mechanism, on the installed OpenJDK 21 | `in_process_jvm_full_lifecycle ... ok`; `aether jvm-smoke` → **JVM-SMOKE: PASS** |
 | **Real Mojang chain, live**: manifest (932 versions) → 1.20.1 metadata → 52 libraries + client jar + asset index, **all SHA-1 verified** (77.3 MB, zero failures) | `aether prepare 1.20.1`; client sha1 0c3ec587af28e5a785c0b4a7b8a30f9a8f78f838 |
 | **Real Mojang code executed inside the Rust-hosted in-process JVM** (brigadier from a SHA-1-verified jar) | `AETHER_LIVE=1 cargo test -p jvm-host --test live_mojang_in_jvm` → ok |
 | **`net.minecraft.client/main/Main` RESOLVED in the hosted JVM over the real 1.20.1 classpath** (53 entries) | `aether jvm-smoke --version 1.20.1` → JVM-SMOKE: PASS |
 | Launcher chain (12 crates incl. jvm-host) cross-checks **TLS-free** for all 4 Android ABIs + aarch64-apple-ios | `cargo check -p … --target <abi>` all PASS (2026-12-14 log) |
-| CLI selftest (storage, settings, worlds, profiles, engines, session, input, events, telemetry, backups, doctor) | **19/19 PASS** |
-| C ABI exercised from gcc-compiled C code | **29/29 PASS** |
-| JNI adapter cross-check (`android-jni`, aarch64) | Finished, 0 errors |
-| Shipped config files parse & validate | tests in aether-settings/-controls |
 | CLI selftest (storage, settings, worlds, profiles, engines, session, input, events, telemetry, backups, doctor) | **19/19 PASS** |
 | C ABI exercised from gcc-compiled C code | **29/29 PASS** |
 | Cross-target `cargo check` (4 Android ABIs + aarch64-apple-ios) | all Finished, 0 errors |

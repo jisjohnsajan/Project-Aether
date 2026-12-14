@@ -1,7 +1,9 @@
 # Third-party notices
 
 Aether's own code is MIT (see LICENSE). This file lists everything we
-reference, adopt or integrate.
+reference, adopt or integrate — including everything BUNDLED into the
+universal APK (session 4): the Pojav OpenJDK 17 runtimes and gl4es below
+are distributed inside `ProjectAether-universal-0.1.0.apk`.
 
 ## Direct dependencies (all dual-licensed MIT OR Apache-2.0)
 
@@ -25,6 +27,25 @@ Attribution text for release builds will be generated with
   (verified: zero files derive from it).
 * **Ristretto** — https://github.com/theseus-rs/ristretto, Apache-2.0
   OR MIT. Research candidate; not yet a dependency.
+
+## Bundled in the universal APK (session 4)
+
+* **Pojav OpenJDK 17** —
+  https://github.com/PojavLauncherTeam/android-openjdk-build-multiarch,
+  release `jre17-ec28559`, **GPL-2.0-with-classpath-exception**
+  (OpenJDK). Bundled as `assets/jre/<abi>/jre17.tar.xz` for all four
+  ABIs; source and build scripts at the upstream repository (identical
+  bits, not recompiled by Aether). ELF-audited in
+  `runtimes/openjdk-mobile/MANIFEST.md` (ADR-012).
+* **gl4es** — https://github.com/ptitSeb/gl4es, commit
+  `806c8089e60c2a266588f2580a4a3d90452c7b6d`, **MIT**. Built by us
+  from the pinned source via the Android NDK for all four ABIs and
+  bundled as `lib/<abi>/libgl4es.so` (ADR-013).
+* **Termux OpenJDK 21** — packages.termux.dev `openjdk-21_21.0.13.1`
+  aarch64, **GPL-2.0-with-classpath-exception** (OpenJDK). Vendored for
+  host-side Java 21 evidence only; NOT bundled in the v0.1.0 APK.
+* **xtool** — https://github.com/xtool-org/xtool, **MIT**. iOS app-layer
+  build tooling, pinned; not yet consumed (no binary bundled).
 
 ## Trademarks and proprietary content
 

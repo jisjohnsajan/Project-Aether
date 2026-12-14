@@ -1,9 +1,15 @@
 # Project Aether — Android app
 
-Source-only deliverable: the complete Kotlin/Compose front end for Project
-Aether, bound to the shared Rust core through the C ABI in
-`platform/include/aether.h`. Nothing here claims to have been built or tested —
-this README is the recipe a normal Android environment needs.
+The complete Kotlin/Compose front end for Project Aether, bound to the
+shared Rust core through the C ABI in `platform/include/aether.h`.
+
+**Build status (session 4, 2026-12-14): the app HAS been built on the
+build host** — `./gradlew assembleRelease` → BUILD SUCCESSFUL → the
+zipaligned, development-signed, gate-verified universal APK
+(`ProjectAether-universal-0.1.0.apk`, 209 082 342 bytes; facts and
+checksums in `DELIVERY_REPORT.md`). **It has NOT been run on any Android
+device or emulator** (no device, no /dev/kvm in the sandbox) — device
+acceptance is scripted in `docs/android-runbook.md` and remains open.
 
 ## What is in this tree
 
@@ -59,9 +65,11 @@ app/src/main/jniLibs/{arm64-v8a,armeabi-v7a,x86_64,x86}/libaether_ffi.so
 Without these files the app still builds, installs, and launches — it simply
 routes to the honest "Engine not bundled in this build" diagnostic screen.
 
-## 2 — Generate the Gradle wrapper (once)
+## 2 — Generate the Gradle wrapper (once, on a fresh clone)
 
-`gradle-wrapper.jar` is intentionally not part of this source-only deliverable:
+`gradle-wrapper.jar` is not part of the repository (the global `*.jar`
+gitignore excludes it — anti-jar policy; the wrapper scripts and
+properties ARE committed):
 
 ```bash
 cd apps/android

@@ -12,80 +12,102 @@ telemetry and a C ABI shared by both mobile frontends.
 > Mojang or Microsoft. Aether ships no Minecraft files: you play on the
 > files from your own, legally obtained copy (see docs/M0/LICENSE_AUDIT.md).
 
-## What actually runs today
+## What actually runs today — and on which tier it was verified
 
-Verified on this repository's build host (Linux x86_64, rustc 1.100.1 —
-logs in `docs/build-logs/`):
+Two verification tiers, kept strictly separate. **Host evidence is not
+device evidence**, and this repository never mixes them.
 
-* **Genuine JVM launch chain (session 2)** — 14 crates that fetch the real
-  piston-meta manifest, resolve per-version Java requirements (live-verified
-  components incl. the new `java-runtime-epsilon`/Java 25 era), download and
-  SHA-1-verify original game files (libraries, natives, client jar), build
-  exact official-launcher-shaped commands for both metadata generations, and
-  launch the **original unmodified Minecraft jar on a real JVM** with full
-  lifecycle + crash diagnostics: 1.20.4 executed through
-  `net.minecraft.client.main.Main` on Java 21 until (headless) GLFW init —
-  see docs/TEST_RESULTS.md. Plus the engine-independent semantic input model
-  with LWJGL2/GLFW3 adapters, and a renderer-selection model (gl4es / LTW)
-  that reports unsupported features instead of silently failing.
-* **Rust core (session 1)** — 16-crate application workspace: engine contract + manager
-  (no silent engine switching, capability gating), input system, control
-  profiles (TOML, validated), settings, storage (atomic writes,
-  checksummed world backups), version manager (manifest model + SHA-1
-  verification + install plans), world manager, performance telemetry
-  (FPS, 1% low, jitter, real RSS), logging with credential redaction.
-  **81 unit/integration tests passing.** The merged workspace runs
-  **135 tests, 0 failures**.
-* **C ABI** (`platform/include/aether.h`) implemented by
-  `libaether_ffi.so` and **verified from real C code** (gcc-compiled
-  smoke test, 29/29 checks) — including a loopback engine session,
-  input routing, performance snapshot and typed error paths.
-* **JNI adapter** for Android (feature `android-jni`), cross-checked for
-  all four Android ABIs.
-* **`aethercli`** — `doctor`, `selftest` (19/19 checks pass), worlds,
-  settings, profiles.
-* **Cross-target compilation**: `cargo check` succeeds for
-  aarch64/armv7/i686/x86_64 `*-linux-android` and `aarch64-apple-ios`.
-* **Frontend sources** — Kotlin/Compose Android app (11+ screens) and
-  SwiftUI iOS app, written to the same ABI (not compiled here: no
-  Android SDK, no macOS — see STATUS.md).
+**Tier 1 — verified on the build host** (Linux x86_64, rustc 1.100.1;
+session-4 evidence: `docs/build-logs/2026-12-14-session4.md`):
+
+* **144 tests passing** across the 31-crate workspace — 68 test suites,
+  0 failures (one load-induced flake documented, then 3/3 in isolation).
+* **ENGINE_JAVA (engine id 1) is wired through the real session system**:
+  session start → Mojang metadata → classpath → in-process
+  `JNI_CreateJavaVM` → the **original unmodified
+  `net.minecraft.client.main.Main`** (`engines/java`, live test).
+* **Host-side session verification on both Java 17 and Java 21**: Minecraft
+  1.20.1 hosted on system Java 21 (21.0.13.1) **and** on Temurin Java 17
+  (17.0.21.1 — Mojang's required runtime for 1.20.1, selected via
+  `AETHER_LIBJVM`). In both runs the game's own crash report states
+  *"Is Modded: Probably not. Client jar signature and brand is untouched"*
+  and execution stops exactly at GLFW window creation — the documented
+  headless-host boundary.
+* **Mobile OpenJDK 17 vendored for all four ABIs** — including both 32-bit
+  ABIs (armeabi-v7a ARM, x86 i386) — PojavLauncherTeam builds
+  (`jre17-ec28559`), ELF-audited per artifact (machine class, bionic-only
+  dependency closure, `JNI_CreateJavaVM` exported). ADR-012,
+  `runtimes/openjdk-mobile/MANIFEST.md` + `SHA256SUMS`.
+* **gl4es built for all four ABIs** at the pinned upstream commit
+  (ADR-013); every packaged `.so` machine-verified by `readelf`.
+  Compilation of the translation layer is **not** a rendering claim.
+* **The universal APK exists — built, zipaligned, development-signed and
+  gate-verified**: `ProjectAether-universal-0.1.0.apk`, 209 082 342
+  bytes, 1072 files, signed with the APK Signature Scheme v3 (dev cert
+  SHA-256 `879f78c8…8a449fc`). `tools/validation/verify-abi-apk.sh` →
+  **PASS 12/12**: for every ABI the Rust core (`libaether_ffi.so`),
+  `libgl4es.so` and the JRE 17 asset are all present and nonzero. Full
+  details and checksums: `DELIVERY_REPORT.md`.
+* Everything from sessions 1–3 still stands: real Mojang manifest
+  (932 versions), SHA-1-verified downloads (52 libraries + client jar +
+  asset index for 1.20.1 — zero failures), exact official-launcher-shaped
+  commands for both metadata generations, the in-process JVM host
+  mechanism itself, the C ABI verified from gcc-compiled C code (29/29),
+  CLI selftest (19/19), and cross-target `cargo check` for all four
+  Android ABIs + `aarch64-apple-ios`.
+
+**Tier 2 — Android device verification: NOT PERFORMED.** No device was
+attached and no emulator was possible in the build sandbox (no `/dev/kvm`).
+**Title-screen rendering and actual gameplay remain unverified.**
+On-device `JNI_CreateJavaVM`, Android 10 / API-29 behavior, per-ABI
+`System.loadLibrary`, player movement, world save, memory/FPS/thermal are
+all still open, and each has its exact acceptance command scripted in
+`docs/android-runbook.md`. Nothing in this repository claims device
+compatibility, graphics initialization or gameplay without device evidence.
 
 ## What does not run yet (read STATUS.md first)
 
-No APK artifact, no engine gameplay on any device: the Horizon upstream
-is integrated at the adapter-seam level and honestly returns
-`Unavailable` until milestone M2 (vendoring + Android toolchain). The
-Java launch chain is proven on desktop Linux — the original jar runs on
-a real JVM up to (headless) display init — and, since session 3, the
-**in-process JNI host** (the Android mechanism: dlopen libjvm →
-`JNI_CreateJavaVM`) is implemented and verified: a genuine JVM boots
-inside the Rust process, real Mojang library code executes in it, and
-the real `net.minecraft.client/main/Main` resolves over the real 1.20.1
-classpath (`aether jvm-smoke --version 1.20.1`). Mobile graphics/input
-bridging (gl4es/LTW, GLFW callbacks, on-device mobile OpenJDK runtime)
-is the remaining M2 work. We do not claim device compatibility we have
-not tested.
+* **On-device gameplay** — the Java engine chain is proven on the host up
+  to the headless GLFW boundary; the same chain has never been run on an
+  Android device. The remaining M2 work is the on-device half of
+  `docs/android-runbook.md` (surface/GLFW bridge, title screen, world,
+  movement, save, thermal).
+* **Rendering** — gl4es is bundled and compiled, not exercised; the live
+  surface bridge (ANativeWindow → EGL → GLFW callback shim) is open
+  device-side work (ADR-013).
+* **The native Horizon engine** — integrated at the adapter seam only;
+  honestly answers `Unavailable` until vendored (M3+ track).
+* **iOS** — SwiftUI app source + XcodeGen project; xtool is pinned and
+  evaluated (`docs/ios/XTOOL_EVALUATION.md`) but no macOS/Apple toolchain
+  was available here.
+* **Microsoft authentication, in-app version downloads** — by decision
+  (ADR-007), later milestones; the app says so plainly rather than faking.
 
 ## Repository map
 
 ```text
 crates/                aether-{api,logging,input,controls,settings,storage,
                        version-manager,world-manager,performance,
-                       engine-manager,test-engine,core,ffi}
-crates/ (launch       metadata, runtime-manager, download-manager,
- chain, session 2)    library-manager, version-manager, game-launcher,
+                       engine-manager,test-engine,core,ffi},
+                       metadata, runtime-manager, download-manager,
+                       library-manager, version-manager, game-launcher,
                        game-lifecycle, jvm-host, input-core, input-java,
                        graphics-core, diagnostics, aether-foundation
+engines/java/          aether-java-engine (ENGINE_JAVA, id 1) + live test;
+                       classfile-probe (JVM research gate tool)
 engine-native/         horizon-adapter (the integration seam, audited facts)
-engine-java/           classfile-probe (JVM research gate tool)
+runtimes/              openjdk-mobile: vendored Pojav JRE 17 ×4 ABIs
+                       (+ Termux JRE 21 aarch64), MANIFEST + SHA256SUMS
+native-libraries/      gl4es-upstream (source at pin; gitignored)
 platform/include/      aether.h — the C ABI contract (both apps + C tests)
-apps/android/          Kotlin + Jetpack Compose application (source)
+apps/android/          Kotlin + Jetpack Compose application (built this
+                       session: universal APK; JreInstaller, GameSessionScreen)
 apps/ios/              SwiftUI application + XcodeGen project.yml (source)
 config/                default settings, performance profiles, control layouts
-docs/                  M0 audits, ADR-001..010, engine research, build logs
-tools/                 build + validation scripts (universal APK, iOS, ABI checks)
-tools/aether-cli/      `aether` CLI: manifest/inspect/audit/prepare/
-                       runtimes/install-runtime/launch/report/keymap
+docs/                  M0 audits, ADR-001..013, android-runbook, build logs,
+                       REPOSITORY_AUDIT (pre-M2 evidence), ios, engine research
+tools/                 build + validation scripts (universal APK, gl4es,
+                       runtimes, release publishing) + `aether` CLI
 tests/integration/     end-to-end integration test crate
 upstream-pin.toml      pinned upstream revisions (P7: reproducibility)
 ```
@@ -93,31 +115,39 @@ upstream-pin.toml      pinned upstream revisions (P7: reproducibility)
 ## Quick start (host)
 
 ```sh
-cargo test --workspace                 # 135 tests
-cargo run -p aether-core --bin aethercli selftest
-./tools/validation/run-ffi-smoke.sh   # C ABI from real C code
+cargo test --workspace                    # 144 tests, 68 suites
+cargo run -p aether-cli --bin aether -- selftest        # 19/19 checks
+./tools/validation/run-ffi-smoke.sh       # C ABI from real C code
 
 # genuine JVM launch chain (downloads real files; needs network + a JVM):
-AETHER_HOME=./aether-data cargo run -p aether-cli --bin aether -- prepare 1.20.4
-AETHER_HOME=./aether-data cargo run -p aether-cli --bin aether -- launch 1.20.4 --dry-run
-AETHER_HOME=./aether-data cargo run -p aether-cli --bin aether -- launch 1.20.4 --heap 512
+AETHER_HOME=./aether-data cargo run -p aether-cli --bin aether -- prepare 1.20.1
+AETHER_HOME=./aether-data cargo run -p aether-cli --bin aether -- launch 1.20.1 --dry-run
+AETHER_HOME=./aether-data cargo run -p aether-cli --bin aether -- jvm-smoke --version 1.20.1
 cargo test -p aether-cli --test live -- --ignored   # live Mojang metadata tests
+
+# the session-4 headline: real 1.20.1 through the session system
+# (child-process harness; see docs/build-logs/2026-12-14-session4.md):
+AETHER_LIVE=1 cargo test -p aether-java-engine          # both JDKs, see log
 ```
 
-Mobile builds: `tools/build/build-universal-apk.sh` (Android, needs
-SDK/NDK) and `tools/build/build-ios.sh` (needs macOS) — see BUILDING.md.
+Android delivery: `tools/build/build-universal-apk.sh` (all four ABIs,
+bundled JRE + gl4es, then `verify-abi-apk.sh`); artifact facts and
+checksums in `DELIVERY_REPORT.md`. iOS: `tools/build/build-ios.sh` (needs
+macOS, or the pinned xtool route).
 
 ## Documentation index
 
-* docs/M0/ — SOURCE_AUDIT, ABI_COMPATIBILITY, ANDROID_10_COMPATIBILITY,
-  IOS_XR_COMPATIBILITY, LICENSE_AUDIT, ENGINE_INTEGRATION_PLAN,
-  IMPLEMENTATION_ROADMAP, JVM_COMPATIBILITY, VERSION_COMPATIBILITY,
-  GRAPHICS_COMPATIBILITY, INPUT_ARCHITECTURE
-* docs/TEST_RESULTS.md — session 2 verified-launch evidence
-* docs/adr/ — ADR-001 … ADR-010
-* docs/engine-research/jvm-research-plan.md
-* docs/build-logs/ — verified build/test evidence
+* DELIVERY_REPORT.md — session-4 artifact facts (APK size/SHA-256,
+  signing, ABI verification, test results, verification boundary)
 * STATUS.md — the honest scoreboard
+* docs/build-logs/ — verified build/test evidence per session
+* docs/TEST_RESULTS.md — session-2 launch-chain evidence
+* docs/REPOSITORY_AUDIT.md — pre-M2 audit (historical, preserved as found)
+* docs/android-runbook.md — the on-device acceptance script (open)
+* docs/adr/ — ADR-001 … ADR-013
+* docs/M0/ — source/ABI/license/JVM/graphics audits and the roadmap
+* docs/engine-research/jvm-research-plan.md
+* docs/ios/XTOOL_EVALUATION.md
 
 License: MIT for Aether's original work (LICENSE); third-party notices
 in THIRD_PARTY_NOTICES.md; upstream pins in upstream-pin.toml.
