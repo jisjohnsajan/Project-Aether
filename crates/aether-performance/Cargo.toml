@@ -1,0 +1,10 @@
+[package]
+name = "aether-performance"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Performance telemetry: frame-time statistics, 1% lows, memory probe, overlay snapshots (MTS-001 section 11)"
+
+[dependencies]
+serde.workspace = true

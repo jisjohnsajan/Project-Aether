@@ -1,0 +1,16 @@
+[package]
+name = "aether-engine-manager"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Engine selection, lifecycle state machine and event routing (MTS-001 sections 3, 5)"
+
+[dependencies]
+aether-api.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+aether-test-engine.workspace = true

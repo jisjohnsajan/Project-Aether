@@ -1,0 +1,28 @@
+[package]
+name = "aether-cli"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "aether_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "aether"
+path = "src/main.rs"
+
+[dependencies]
+aether-foundation.workspace = true
+metadata.workspace = true
+runtime-manager.workspace = true
+download-manager.workspace = true
+library-manager.workspace = true
+version-manager.workspace = true
+game-launcher.workspace = true
+game-lifecycle.workspace = true
+jvm-host.workspace = true
+input-core.workspace = true
+input-java.workspace = true
+graphics-core.workspace = true
+diagnostics.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,14 @@
+[package]
+name = "aether-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Project Aether shared contracts: engine trait, sessions, input events (MTS-001 section 5)"
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

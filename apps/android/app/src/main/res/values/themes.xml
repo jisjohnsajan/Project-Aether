@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose owns all real theming (see dev.aether.android.ui.theme.AetherTheme).
+         This XML theme only bridges the window before the first Compose frame
+         draws, and is kept intentionally minimal. -->
+    <style name="Theme.Aether" parent="Theme.Material3.DayNight.NoActionBar" />
+</resources>

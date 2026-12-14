@@ -1,0 +1,17 @@
+[package]
+name = "metadata"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+aether-foundation.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# HTTP fetching is optional so mobile builds of the parsing/launcher chain
+# compile without a TLS stack; the platform layer owns transport on Android.
+ureq = { workspace = true, optional = true }
+
+[features]
+# http is opt-in; host-side tools enable it explicitly
+default = []
+http = ["ureq"]

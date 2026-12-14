@@ -1,0 +1,33 @@
+[package]
+name = "aether-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Application orchestration: wires storage, settings, worlds, controls, engine manager and telemetry (MTS-001 Layer C)"
+
+[features]
+default = ["test-engine"]
+# Registers the LoopbackEngine diagnostic harness. Off for mobile
+# distribution builds (aether-ffi --no-default-features).
+test-engine = ["dep:aether-test-engine"]
+
+[dependencies]
+aether-api.workspace = true
+aether-logging.workspace = true
+aether-controls.workspace = true
+aether-settings.workspace = true
+aether-storage.workspace = true
+aether-world-manager.workspace = true
+aether-performance.workspace = true
+aether-engine-manager.workspace = true
+horizon-adapter.workspace = true
+aether-test-engine = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+thiserror.workspace = true
+
+[[bin]]
+name = "aethercli"
+path = "src/bin/aethercli.rs"

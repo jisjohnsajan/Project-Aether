@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Project Aether — single-activity Compose app manifest. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Reserved for the future game-file download pipeline
+         (version-manager milestone). Nothing is fetched today. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:name=".AetherApplication"
+        android:allowBackup="true"
+        android:hasFragileUserData="true"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Aether">
+
+        <!-- configChanges: a game shell must not be torn down and recreated on
+             rotation / UI-mode changes mid-session. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|density|uiMode"
+            android:theme="@style/Theme.Aether">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+    <!-- Launcher icon assets (mipmap/*) are intentionally not part of this
+         source-only deliverable; add them before store distribution. -->
+</manifest>

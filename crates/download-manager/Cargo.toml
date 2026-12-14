@@ -1,0 +1,17 @@
+[package]
+name = "download-manager"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+aether-foundation.workspace = true
+sha1.workspace = true
+sha2.workspace = true
+# HTTP transport is optional (feature "http") so mobile builds of the
+# launcher chain compile without a TLS stack; transport belongs to the
+# platform layer on Android.
+ureq = { workspace = true, optional = true }
+
+[features]
+default = []
+http = ["ureq"]

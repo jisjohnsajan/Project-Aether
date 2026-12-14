@@ -1,0 +1,7 @@
+[package]
+name = "graphics-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+aether-foundation.workspace = true

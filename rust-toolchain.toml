@@ -1,0 +1,4 @@
+[toolchain]
+# Toolchain pinned for reproducible builds (MTS-001 P7).
+# Upstream Horizon requires rust-version 1.95; the shared core builds on 1.100.1.
+channel = "1.100.1"

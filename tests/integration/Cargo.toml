@@ -1,0 +1,23 @@
+[package]
+name = "aether-integration-tests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Workspace integration tests: the whole application shell end-to-end (MTS-001 section 13)"
+
+[dependencies]
+aether-api.workspace = true
+aether-core.workspace = true
+aether-controls.workspace = true
+aether-engine-manager.workspace = true
+aether-storage.workspace = true
+aether-version-manager.workspace = true
+aether-world-manager.workspace = true
+aether-test-engine.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+aether-input.workspace = true
+aether-performance.workspace = true
+classfile-probe.workspace = true

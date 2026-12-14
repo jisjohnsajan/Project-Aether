@@ -1,0 +1,29 @@
+# Upstream dependency pins (MTS-001 P7 — reproducible builds)
+
+This file records the exact upstream revisions audited during M0 and the
+revision the Horizon adapter targets. The Horizon source tree was cloned and
+audited from the pinned commit below; see docs/M0/SOURCE_AUDIT.md.
+
+[[upstream]]
+name = "horizon"
+repo = "https://github.com/horizon-rust/horizon"
+commit = "4613547ee6085cf61a39d75947fa50ab83f7afb5"
+date = "2026-12-13"
+license = "LGPL-3.0-or-later (new code; MIT for code merged before the license move)"
+role = "Native game engine (Engine A). Integrate through engine-native/horizon-adapter."
+notes = "13,393 tracked files at pin. ~80-crate workspace, edition 2024, rust-version 1.95, vendored patched wgpu-hal 30.0.1 / naga / libmimalloc-sys. Android input runtime (crates/horizon-client-render/src/android_runtime.rs) adapted from Starling under MIT."
+
+[[upstream]]
+name = "starling"
+repo = "https://github.com/starling-client/starling"
+role = "Reference implementation only (Android port of Horizon). NO code copied."
+license = "PolyForm Shield 1.0 with Starling Additional Terms (new code) — source-available, not open source."
+notes = "Reference for mobile integration behavior: launcher, touch controls, Bedrock inventory, Vulkan rendering, game-file preparation. Treated as documentation, not as a code source."
+
+[[upstream]]
+name = "ristretto"
+repo = "https://github.com/theseus-rs/ristretto"
+version = "0.18.1"
+license = "Apache-2.0 OR MIT"
+role = "Engine B research candidate (Rust JVM). Evaluation gates in docs/engine-research/jvm-research-plan.md."
+notes = "Async JVM with Cranelift JIT, Immix GC, Java 8-25 conformance (1,621 tests), aarch64 + x86_64 + riscv64, wasm32-wasip3. ~4.84x slower than OpenJDK C2 geomean at audit time."

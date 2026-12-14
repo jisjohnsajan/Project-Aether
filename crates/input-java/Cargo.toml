@@ -1,0 +1,8 @@
+[package]
+name = "input-java"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+aether-foundation.workspace = true
+input-core.workspace = true

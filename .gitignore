@@ -1,0 +1,20 @@
+/target
+/scratch
+/.scratch-tests
+Cargo.lock.bak
+*.log
+.idea/
+.vscode/
+# Never commit proprietary game files or prepared resources (MTS-001 sections 10, 12):
+.local/
+game-files/
+*.jar
+!tests/fixtures/*.class
+apps/android/app/src/main/jniLibs/
+apps/ios/Libs/
+
+# local dev tooling + genuine-JVM-chain data root (session 2)
+/aether-data/
+/.cargo-home/
+/.rustup-home/
+/.tmp/

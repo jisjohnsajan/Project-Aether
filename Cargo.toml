@@ -1,0 +1,94 @@
+[workspace]
+resolver = "2"
+members = [
+    # --- application layer (session 1: M0 audits, app backend, C ABI, Android/iOS sources) ---
+    "crates/aether-api",
+    "crates/aether-logging",
+    "crates/aether-input",
+    "crates/aether-controls",
+    "crates/aether-settings",
+    "crates/aether-storage",
+    "crates/aether-version-manager",
+    "crates/aether-world-manager",
+    "crates/aether-performance",
+    "crates/aether-engine-manager",
+    "crates/aether-test-engine",
+    "crates/aether-core",
+    "crates/aether-ffi",
+    "engine-native/horizon-adapter",
+    "engine-java/classfile-probe",
+    "tests/integration",
+    # --- genuine JVM launch chain (session 2: metadata -> runtime -> verified downloads -> launch) ---
+    "crates/aether-foundation",
+    "crates/metadata",
+    "crates/runtime-manager",
+    "crates/download-manager",
+    "crates/library-manager",
+    "crates/version-manager",
+    "crates/game-launcher",
+    "crates/game-lifecycle",
+    "crates/jvm-host",
+    "crates/input-core",
+    "crates/input-java",
+    "crates/graphics-core",
+    "crates/diagnostics",
+    "tools/aether-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["Project Aether contributors"]
+
+[workspace.dependencies]
+# application layer
+aether-api = { path = "crates/aether-api" }
+aether-logging = { path = "crates/aether-logging" }
+aether-input = { path = "crates/aether-input" }
+aether-controls = { path = "crates/aether-controls" }
+aether-settings = { path = "crates/aether-settings" }
+aether-storage = { path = "crates/aether-storage" }
+aether-version-manager = { path = "crates/aether-version-manager" }
+aether-world-manager = { path = "crates/aether-world-manager" }
+aether-performance = { path = "crates/aether-performance" }
+aether-engine-manager = { path = "crates/aether-engine-manager" }
+aether-test-engine = { path = "crates/aether-test-engine" }
+aether-core = { path = "crates/aether-core" }
+horizon-adapter = { path = "engine-native/horizon-adapter" }
+classfile-probe = { path = "engine-java/classfile-probe" }
+# genuine JVM launch chain
+aether-foundation = { path = "crates/aether-foundation" }
+metadata = { path = "crates/metadata" }
+runtime-manager = { path = "crates/runtime-manager" }
+download-manager = { path = "crates/download-manager" }
+library-manager = { path = "crates/library-manager" }
+version-manager = { path = "crates/version-manager" }
+game-launcher = { path = "crates/game-launcher" }
+game-lifecycle = { path = "crates/game-lifecycle" }
+jvm-host = { path = "crates/jvm-host" }
+input-core = { path = "crates/input-core" }
+input-java = { path = "crates/input-java" }
+graphics-core = { path = "crates/graphics-core" }
+diagnostics = { path = "crates/diagnostics" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+thiserror = "1"
+sha1 = "0.10"
+sha2 = "0.10"
+hex = "0.4"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+jni = "0.21"
+libloading = "0.8"
+ureq = { version = "2", default-features = false, features = ["tls"] }
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+
+# The application core compiles fast and stays portable; heavy native
+# dependencies belong to the engine layer (engine-native/), which is vendored
+# and integrated in milestone M2 with a full Android SDK/NDK environment.
+
+[profile.release]
+lto = "thin"

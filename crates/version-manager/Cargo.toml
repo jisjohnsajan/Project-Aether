@@ -1,0 +1,13 @@
+[package]
+name = "version-manager"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+aether-foundation.workspace = true
+metadata = { workspace = true, features = ["http"] }
+download-manager = { workspace = true, features = ["http"] }
+library-manager.workspace = true
+runtime-manager = { workspace = true, features = ["http"] }
+serde.workspace = true
+serde_json.workspace = true

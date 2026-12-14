@@ -1,0 +1,17 @@
+[package]
+name = "runtime-manager"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+aether-foundation.workspace = true
+metadata = { workspace = true, default-features = false }
+download-manager = { workspace = true, default-features = false }
+serde_json.workspace = true
+
+[features]
+default = []
+# Host-side extras: the Adoptium API client and verified JDK installer.
+# Mobile builds of the launcher chain keep the core (compat table, discovery,
+# selection, JvmOptions) without any TLS stack.
+http = ["metadata/http", "download-manager/http"]

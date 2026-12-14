@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Project Aether — all user-visible copy. Technical values (numbers, paths,
+     action ids, core log lines) are formatted in code, not here. -->
+<resources>
+
+    <!-- App -->
+    <string name="app_name">Aether</string>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_get_started">Get started</string>
+    <string name="action_next">Next</string>
+    <string name="action_skip">Skip</string>
+    <string name="loading_core">Starting Aether core…</string>
+    <string name="core_unavailable">The Aether core is not available in this build. See About for diagnostics.</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_install">Install</string>
+    <string name="nav_worlds">Worlds</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_about">About</string>
+
+    <!-- Welcome / onboarding -->
+    <string name="welcome_title_1">Welcome to Aether</string>
+    <string name="welcome_body_1">A mobile shell for playing Minecraft: Java Edition worlds, built on a shared Rust core. Design your touch controls, tune performance, keep your data local.</string>
+    <string name="welcome_title_2">Bring your own game files</string>
+    <string name="welcome_body_2">Aether never downloads, hosts, or distributes Minecraft game content. You provide your own game files, on your device, offline.</string>
+    <string name="welcome_title_3">Sign in later</string>
+    <string name="welcome_body_3">Microsoft account sign-in arrives with the online-services milestone. Until then, offline single-player works where permitted.</string>
+    <string name="welcome_legal">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</string>
+
+    <!-- Home -->
+    <string name="home_title">Project Aether</string>
+    <string name="home_tagline">Java Edition compatibility on mobile</string>
+    <string name="home_play_cta">Choose a world to play</string>
+    <string name="home_active_engine">Active engine</string>
+    <string name="home_engine_version_unknown">version unknown</string>
+    <string name="home_no_engine">No engine registered — build the Rust core into this APK.</string>
+    <string name="home_storage">Storage</string>
+    <string name="home_storage_free_fmt">%1$s free of %2$s</string>
+    <string name="home_last_world">Last world</string>
+    <string name="home_no_worlds">No worlds yet — create one to play.</string>
+    <string name="home_quick_perf">Quick perf</string>
+    <string name="home_no_perf">No session data yet.</string>
+    <string name="home_accounts_card">Microsoft account</string>
+    <string name="home_accounts_signed_out">Signed out — sign-in lands with the online-services milestone.</string>
+    <string name="home_open_accounts">Account details</string>
+    <string name="home_open_controls">Touch controls</string>
+    <string name="home_open_performance">Performance</string>
+
+    <!-- Backends -->
+    <string name="backend_vulkan">Vulkan</string>
+    <string name="backend_metal">Metal</string>
+    <string name="backend_opengl_es">OpenGL ES</string>
+    <string name="backend_software">Software</string>
+    <string name="backend_none">No backend</string>
+
+    <!-- Install -->
+    <string name="install_offline_title">Bring your own files</string>
+    <string name="install_offline_subtitle">Offline, on your device</string>
+    <string name="install_offline_body">Aether never distributes game content. The downloader ships with the version-manager milestone; nothing is fetched or simulated today.</string>
+    <string name="install_storage_root">Core root</string>
+    <string name="install_pipeline_title">Game-file pipeline</string>
+    <string name="install_pipeline_subtitle">Five stages, real status only</string>
+    <string name="install_step_fetch_manifest">Fetch manifest</string>
+    <string name="install_step_fetch_manifest_desc">Reads the game-file manifest from the configured source.</string>
+    <string name="install_step_download">Download</string>
+    <string name="install_step_download_desc">Pulls game files over the network into app storage.</string>
+    <string name="install_step_verify">Verify</string>
+    <string name="install_step_verify_desc">Checks sizes and checksums before anything is used.</string>
+    <string name="install_step_prepare">Prepare</string>
+    <string name="install_step_prepare_desc">Unpacks and organizes files into the core content root.</string>
+    <string name="install_step_finalize">Finalize</string>
+    <string name="install_step_finalize_desc">Marks the install complete and refreshes engine availability.</string>
+    <string name="install_step_note">All stages start honestly in Not started — the download integration lands with the version-manager milestone.</string>
+    <string name="install_state_not_started">Not started</string>
+    <string name="install_state_in_progress">In progress</string>
+    <string name="install_state_needs_attention">Needs attention</string>
+    <string name="install_state_done">Done</string>
+    <string name="install_legal_title">Legal</string>
+    <string name="install_legal_body">Aether does not distribute game content. You are responsible for using files you legitimately own.</string>
+
+    <!-- Accounts -->
+    <string name="accounts_title">Accounts</string>
+    <string name="accounts_ms_card">Microsoft account</string>
+    <string name="accounts_signed_out">Signed out</string>
+    <string name="accounts_future">Authentication integration lands with the online-services milestone. Until then, offline single-player works where permitted.</string>
+    <string name="accounts_sign_in_later">Sign-in arrives with online services</string>
+    <string name="accounts_principles_title">Principles</string>
+    <string name="accounts_never_bypass">Aether will never bypass, emulate, or fake account authentication. No exceptions.</string>
+
+    <!-- Worlds -->
+    <string name="worlds_title">Worlds</string>
+    <string name="worlds_empty">Nothing here yet</string>
+    <string name="worlds_empty_body">Create your first world to start playing.</string>
+    <string name="worlds_create">New world</string>
+    <string name="worlds_play">Play</string>
+    <string name="worlds_backup">Backup</string>
+    <string name="worlds_delete">Delete</string>
+    <string name="worlds_delete_confirm_title">Delete world?</string>
+    <string name="worlds_delete_confirm_body">This permanently removes the world data from this device. Backups already created remain.</string>
+    <string name="worlds_backed_up">World backed up.</string>
+    <string name="worlds_deleted">World deleted.</string>
+
+    <!-- Create world -->
+    <string name="create_world_title">New world</string>
+    <string name="create_world_details_title">Details</string>
+    <string name="create_world_details_subtitle">Stored locally by the core</string>
+    <string name="create_world_name_label">World name</string>
+    <string name="create_world_name_support">Shown in the world list</string>
+    <string name="create_world_mode_label">Game mode</string>
+    <string name="create_world_seed_label">Seed (optional)</string>
+    <string name="create_world_seed_support">Numbers only — leave blank for a random seed</string>
+    <string name="create_world_seed_invalid">Seed must be a number</string>
+    <string name="create_world_seed_ready">Seed accepted</string>
+    <string name="create_world_cta">Create world</string>
+    <string name="create_world_failed_fmt">Could not create world (%1$s)</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_audio">Audio</string>
+    <string name="settings_master_volume">Master volume</string>
+    <string name="settings_section_input">Input</string>
+    <string name="settings_sensitivity">Look sensitivity</string>
+    <string name="settings_invert_y">Invert look Y axis</string>
+    <string name="settings_handedness">Handedness</string>
+    <string name="settings_right">Right-handed</string>
+    <string name="settings_left">Left-handed</string>
+    <string name="settings_section_diagnostics">Diagnostics</string>
+    <string name="settings_perf_overlay">Performance overlay</string>
+    <string name="settings_more_title">More</string>
+    <string name="settings_open_graphics">Graphics settings</string>
+    <string name="settings_open_controls">Touch controls editor</string>
+    <string name="settings_open_performance">Performance monitor</string>
+    <string name="settings_saved">Settings saved</string>
+
+    <!-- Graphics -->
+    <string name="graphics_title">Graphics</string>
+    <string name="graphics_render_distance">Render distance</string>
+    <string name="graphics_render_distance_hint">In chunks; lower is faster</string>
+    <string name="graphics_render_distance_fmt">%1$d chunks</string>
+    <string name="graphics_resolution_scale">Resolution scale</string>
+    <string name="graphics_resolution_scale_fmt">%1$d%%</string>
+    <string name="graphics_fps_limit">Frame rate limit</string>
+    <string name="graphics_fps_unlimited">Unlimited</string>
+    <string name="graphics_preset">Graphics preset</string>
+    <string name="graphics_preset_performance">Performance</string>
+    <string name="graphics_preset_balanced">Balanced</string>
+    <string name="graphics_preset_fancy">Fancy</string>
+    <string name="graphics_vsync">V-Sync</string>
+    <string name="graphics_particles">Particles</string>
+    <string name="graphics_particles_all">All</string>
+    <string name="graphics_particles_decreased">Decreased</string>
+    <string name="graphics_particles_minimal">Minimal</string>
+    <string name="graphics_entity_distance">Entity distance</string>
+    <string name="graphics_entity_distance_fmt">%1$d%%</string>
+
+    <!-- Touch controls editor -->
+    <string name="controls_title">Touch controls</string>
+    <string name="controls_editor_hint">Drag controls to move them. Select one to fine-tune size, opacity, and action. Tap empty space to deselect.</string>
+    <string name="controls_globals_title">Profile</string>
+    <string name="controls_flip_layout">Flip layout for left-handed play</string>
+    <string name="controls_sensitivity">Sensitivity</string>
+    <string name="controls_selected_joystick">Joystick</string>
+    <string name="controls_joystick_missing">No joystick in this profile — it will not validate.</string>
+    <string name="controls_selected_button">Button: %1$s</string>
+    <string name="controls_action">Action</string>
+    <string name="controls_reassign">Reassign action</string>
+    <string name="controls_position_x">Position X</string>
+    <string name="controls_position_y">Position Y</string>
+    <string name="controls_size">Size</string>
+    <string name="controls_opacity">Opacity</string>
+    <string name="controls_shape">Shape</string>
+    <string name="controls_shape_circle">Circle</string>
+    <string name="controls_shape_rect">Rect</string>
+    <string name="controls_label">Label</string>
+    <string name="controls_deadzone">Deadzone</string>
+    <string name="controls_none_selected">Nothing selected — tap a control on the canvas.</string>
+    <string name="controls_save_profile">Save profile</string>
+    <string name="controls_reset_profile">Reset to default</string>
+    <string name="controls_reset_confirm_title">Reset controls?</string>
+    <string name="controls_reset_confirm_body">This restores the default profile in the core and discards local edits.</string>
+    <string name="controls_saved">Control profile saved.</string>
+    <string name="controls_reset_done">Control profile reset.</string>
+    <string name="controls_validation_title">Fix these before saving</string>
+    <string name="controls_missing_action_fmt">Missing required action: %1$s</string>
+    <string name="controls_invalid_range_fmt">%1$s is placed outside the screen</string>
+
+    <!-- Performance -->
+    <string name="perf_title">Performance</string>
+    <string name="perf_session_title">Session</string>
+    <string name="perf_overlay_note">The in-session overlay renders the same telemetry as this screen.</string>
+    <string name="perf_chart_title">Frame rate</string>
+    <string name="perf_chart_caption">FPS · last 120 samples</string>
+    <string name="perf_idle_body">Start a session to collect live samples.</string>
+    <string name="perf_section_live">Live snapshot</string>
+    <string name="perf_fps">FPS</string>
+    <string name="perf_one_percent_low">1% low FPS</string>
+    <string name="perf_frame_avg">Frame time (avg)</string>
+    <string name="perf_frame_max">Frame time (max)</string>
+    <string name="perf_rss">Memory (RSS)</string>
+    <string name="perf_render_distance">Render distance</string>
+    <string name="perf_chunks_fmt">%1$d chunks</string>
+    <string name="perf_thermal">Thermal state</string>
+    <string name="perf_ms_fmt">%1$.1f ms</string>
+    <string name="thermal_state_0">Unknown</string>
+    <string name="thermal_state_1">Nominal</string>
+    <string name="thermal_state_2">Fair</string>
+    <string name="thermal_state_3">Serious</string>
+    <string name="thermal_state_4">Critical</string>
+
+    <!-- Session -->
+    <string name="session_pause">Pause</string>
+    <string name="session_resume">Resume</string>
+    <string name="session_stop">Stop session</string>
+    <string name="session_exit">Exit</string>
+    <string name="session_state_idle">No session</string>
+    <string name="session_state_starting">Starting…</string>
+    <string name="session_state_running">Running</string>
+    <string name="session_state_paused">Paused</string>
+    <string name="session_state_failed">Session failed</string>
+    <string name="session_paused_overlay">Paused</string>
+    <string name="session_failed_title">Session failed</string>
+    <string name="session_perf_fmt">%1$.0f fps · %2$.1f ms · %3$s</string>
+    <string name="session_perf_pending">telemetry pending…</string>
+    <string name="engine_not_bundled_title">Engine not bundled in this build</string>
+    <string name="engine_not_bundled_body">This APK does not include libaether_ffi.so or its engine. Build the Rust core for Android (see apps/android/README.md) and rebuild. This screen never simulates gameplay.</string>
+    <string name="engine_not_bundled_version_fmt">Core version: %1$s</string>
+
+    <!-- About -->
+    <string name="about_title">About</string>
+    <string name="about_core_section">Core</string>
+    <string name="about_core_missing">core not loaded</string>
+    <string name="about_core_body">A shared Rust core provides settings, worlds, control profiles, sessions, and telemetry over a stable C ABI (aether.h). The Android app is a thin, honest shell on top.</string>
+    <string name="about_doctor">Doctor report</string>
+    <string name="about_device_graphics">Device graphics</string>
+    <string name="about_legal_title">Legal</string>
+    <string name="about_legal_body">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</string>
+    <string name="about_byo_body">Aether does not distribute game content. Bring files you legitimately own; offline play only where permitted.</string>
+    <string name="about_licenses_title">Licenses</string>
+    <string name="about_licenses_body">Aether is open source. This app: AndroidX / Jetpack Compose (Apache-2.0), kotlinx.serialization (Apache-2.0). The core: Rust, wgpu and friends (MIT / Apache-2.0). See LICENSES.md in the repository.</string>
+    <string name="about_log_title">Core log (tail)</string>
+</resources>

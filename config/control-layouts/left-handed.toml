@@ -1,0 +1,79 @@
+# Project Aether — default left-handed layout: the exact mirror of
+# default.toml (every x -> 1 - x), per MTS-001 section 8.2 "Configure
+# handedness".
+
+name = "left-handed"
+handedness = "Left"
+sensitivity = 1.0
+layout_version = 1
+
+[joystick]
+x = 0.78
+y = 0.72
+size = 0.22
+opacity = 0.55
+mode = "Stick"
+
+[[buttons]]
+action = "Jump"
+x = 0.3
+y = 0.66
+size = 0.11
+opacity = 0.7
+shape = "Circle"
+
+[[buttons]]
+action = "Sneak"
+x = 0.42
+y = 0.8
+size = 0.11
+opacity = 0.7
+shape = "Circle"
+
+[[buttons]]
+action = "Sprint"
+x = 0.17
+y = 0.52
+size = 0.11
+opacity = 0.7
+shape = "Circle"
+
+[[buttons]]
+action = "Attack"
+x = 0.12
+y = 0.68
+size = 0.11
+opacity = 0.7
+shape = "Circle"
+
+[[buttons]]
+action = "Interact"
+x = 0.24
+y = 0.82
+size = 0.11
+opacity = 0.7
+shape = "Circle"
+
+[[buttons]]
+action = "Inventory"
+x = 0.12
+y = 0.2
+size = 0.11
+opacity = 0.7
+shape = "Circle"
+
+[[buttons]]
+action = "Chat"
+x = 0.93
+y = 0.18
+size = 0.11
+opacity = 0.7
+shape = "Circle"
+
+[[buttons]]
+action = "Pause"
+x = 0.07
+y = 0.06
+size = 0.11
+opacity = 0.7
+shape = "Circle"

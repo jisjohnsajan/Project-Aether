@@ -1,0 +1,13 @@
+[package]
+name = "library-manager"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+aether-foundation.workspace = true
+metadata = { workspace = true, default-features = false }
+download-manager = { workspace = true, default-features = false }
+zip.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

@@ -1,0 +1,13 @@
+[package]
+name = "game-launcher"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+aether-foundation.workspace = true
+metadata = { workspace = true, default-features = false }
+runtime-manager = { workspace = true, default-features = false }
+library-manager = { workspace = true, default-features = false }
+
+[dev-dependencies]
+serde_json.workspace = true

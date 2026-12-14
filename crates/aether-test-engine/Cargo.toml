@@ -1,0 +1,10 @@
+[package]
+name = "aether-test-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "LoopbackEngine: a diagnostic harness implementing the GameEngine contract for tests and selftests. NOT a game."
+
+[dependencies]
+aether-api.workspace = true

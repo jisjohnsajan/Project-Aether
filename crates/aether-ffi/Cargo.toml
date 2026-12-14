@@ -1,0 +1,31 @@
+[package]
+name = "aether-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "C ABI and JNI bridge between the mobile frontends and the Aether core (platform/include/aether.h)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["test-engine"]
+# LoopbackEngine diagnostic harness — off for mobile distribution builds.
+test-engine = ["aether-core/test-engine"]
+# JNI adapter for Android (Java_dev_aether_android_bridge_AetherBridge_*).
+android-jni = ["dep:jni"]
+
+[dependencies]
+aether-api.workspace = true
+aether-core.workspace = true
+aether-engine-manager.workspace = true
+aether-performance.workspace = true
+aether-controls.workspace = true
+aether-settings.workspace = true
+jni = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+aether-controls.workspace = true

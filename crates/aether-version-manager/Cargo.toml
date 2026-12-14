@@ -1,0 +1,18 @@
+[package]
+name = "aether-version-manager"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Game version management: manifests, checksum verification, install plans, engine support gates (MTS-001 sections 10, 2)"
+
+[dependencies]
+aether-api.workspace = true
+serde.workspace = true
+sha1.workspace = true
+hex.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+aether-storage.workspace = true

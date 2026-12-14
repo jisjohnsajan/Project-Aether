@@ -1,0 +1,16 @@
+[package]
+name = "jvm-host"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+aether-foundation.workspace = true
+game-launcher.workspace = true
+game-lifecycle.workspace = true
+jni.workspace = true
+libloading.workspace = true
+
+[dev-dependencies]
+metadata = { workspace = true, features = ["http"] }
+library-manager.workspace = true
+download-manager = { workspace = true, features = ["http"] }

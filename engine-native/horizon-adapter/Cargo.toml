@@ -1,0 +1,11 @@
+[package]
+name = "horizon-adapter"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Adapter seam between the application core and the upstream Horizon engine (MTS-001 sections 7.1, P1, P4)"
+
+[dependencies]
+aether-api.workspace = true
+serde.workspace = true

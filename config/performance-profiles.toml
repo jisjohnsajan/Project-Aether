@@ -1,0 +1,33 @@
+# Project Aether performance profiles (MTS-001 section 11).
+#
+# Presets referenced by the engine manager when validating a graphics
+# configuration; each maps onto GraphicsSettings values. These are
+# *starting points*, not guarantees: every device finds its own stable
+# frame rate (see the performance philosophy in docs/performance/).
+
+[power-saver]
+render_distance = 4
+resolution_scale = 0.6
+fps_limit = 30
+vsync = true
+graphics_preset = "Performance"
+particles = "Minimal"
+entity_distance = 0.75
+
+[balanced]
+render_distance = 8
+resolution_scale = 0.85
+fps_limit = 60
+vsync = true
+graphics_preset = "Balanced"
+particles = "Decreased"
+entity_distance = 1.0
+
+[high-fidelity]
+render_distance = 16
+resolution_scale = 1.0
+fps_limit = 120
+vsync = false
+graphics_preset = "Fancy"
+particles = "All"
+entity_distance = 1.25
